@@ -1,0 +1,5 @@
+interface:
+  display_name: "即梦 Seedance 2.5 提示词优化器"
+  short_description: "生成、重写和诊断可控的即梦 Seedance 2.5 视频提示词"
+  default_prompt: "使用 $jimeng-seedance-25-prompt-optimizer 将我的创意优化成可直接用于即梦 Seedance 2.5 的提示词。"
+

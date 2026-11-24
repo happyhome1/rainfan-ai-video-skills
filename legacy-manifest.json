@@ -1,0 +1,59 @@
+{
+  "baseline": "original-before-local-updates",
+  "files": [
+    {
+      "path": "skills/jimeng-seedance-25-prompt-optimizer/agents/openai.yaml",
+      "size": 300,
+      "sha256": "266604b63d4c2f1199c45bfbd0844369991e30c3f8987f220cd4688b8b3470fb",
+      "git_sha": "9aaa5635994fd1227563537b0a931b5c88243211"
+    },
+    {
+      "path": "skills/jimeng-seedance-25-prompt-optimizer/references/diagnostics.md",
+      "size": 5604,
+      "sha256": "27ebfa05ec174b34d40e64cb39d63a3625995918e5dbbf557b1892da6c3ca759",
+      "git_sha": "7d42e8cf79a4451904c5da8afeaee825d5162386"
+    },
+    {
+      "path": "skills/jimeng-seedance-25-prompt-optimizer/references/ecommerce-apparel.md",
+      "size": 3793,
+      "sha256": "4b746349cf13f953debd36a2fb86c4f27686c7aaffc3e6f2df1ab6ea57311d1e",
+      "git_sha": "9d4f2b5539fc2299a50b70b52b63554d74d66f11"
+    },
+    {
+      "path": "skills/jimeng-seedance-25-prompt-optimizer/references/parameters.md",
+      "size": 2283,
+      "sha256": "8795b0832214d597242330b45690986c4cc79674fcf188f6c7860da14266f8d4",
+      "git_sha": "72d4292db0038cfdf898e6942ca052c91ea297cf"
+    },
+    {
+      "path": "skills/jimeng-seedance-25-prompt-optimizer/references/prompt-patterns.md",
+      "size": 6574,
+      "sha256": "2c51a28ea5de42ab0ba1bf41a6a1091840377fce65d2da178a7a4817c36c28db",
+      "git_sha": "6400f41d403540e56deae3769a0c58ef106f008a"
+    },
+    {
+      "path": "skills/jimeng-seedance-25-prompt-optimizer/references/timing-and-performance.md",
+      "size": 5118,
+      "sha256": "328051c50a32bc10d00ff8add38b13367a3976401020324cc744f235d0a2231d",
+      "git_sha": "b90248ea757ceb12f12ca89ce3322e52bfd33b2f"
+    },
+    {
+      "path": "skills/jimeng-seedance-25-prompt-optimizer/SKILL.md",
+      "size": 9136,
+      "sha256": "93ca609c7078c25c64a2d8063435ea66036467841c195ad31578048d3facca10",
+      "git_sha": "cba4839dfaf971ba3f41c7364ee1b729dbdb8d0f"
+    },
+    {
+      "path": "skills/video-breakdown-prompts/agents/openai.yaml",
+      "size": 331,
+      "sha256": "eb53a3cb3646697ad461ecec763a96dfd695f1575b80347a9f17b909601b6138",
+      "git_sha": "7c01b4d920ade1a11c188988f4b909ff88f7028d"
+    },
+    {
+      "path": "skills/video-breakdown-prompts/SKILL.md",
+      "size": 14030,
+      "sha256": "4a8d6fab36450cdd87fe4809fa1932d8d6175c05514a15fa5cfa66621a7698fe",
+      "git_sha": "945303d4b7ffbf6dcb3b0e37e5913a43429b30fe"
+    }
+  ]
+}

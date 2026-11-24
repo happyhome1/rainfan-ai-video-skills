@@ -1,0 +1,7 @@
+interface:
+  display_name: "视频拆解提示词"
+  short_description: "拆解视频图片并生成 Seedance 2.5 复刻提示词"
+  default_prompt: "使用 $video-breakdown-prompts 深度拆解这个视频或图片，并按我的模板生成可直接用于 Seedance 2.5 的提示词。"
+
+policy:
+  allow_implicit_invocation: true

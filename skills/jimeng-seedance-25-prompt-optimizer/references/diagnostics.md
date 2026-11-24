@@ -1,0 +1,70 @@
+# Diagnostic playbook
+
+## Contents
+
+1. Identity and anatomy
+2. Motion and camera
+3. Editing and reference failures
+4. Long-video continuity
+5. Text and audio contamination
+6. Repair sequence
+
+## 1. Identity and anatomy
+
+| Symptom | Likely cause | Prompt repair |
+|---|---|---|
+| Different people look like twins | crowded reference, vague faces, no separate bindings | Assign one identity reference per character; add 3–4 distinct facial traits; require distinct faces and no face swapping. |
+| Face drifts after a cut | identity described only once; excessive camera/style changes | Repeat the character reference at the affected beat; lock face, hair, age, and body proportions globally. |
+| Hands or limbs deform | too many simultaneous actions, occlusion, fast motion | Reduce subjects and action complexity; stage one contact at a time; use a clearer angle; describe start and end pose. |
+| Clothing or product structure changes | style language overwhelms geometry | Lock cut, color, straps, seams, pattern, logo position, and material before aesthetic instructions. |
+
+## 2. Motion and camera
+
+| Symptom | Likely cause | Prompt repair |
+|---|---|---|
+| Floating or rubbery motion | unclear contact, conflicting instructions, overloaded or over-scripted movement | Inspect the first failure; clarify the necessary contact or weight shift, and remove competing micro-actions rather than prescribing every joint. |
+| Stiff or emotionally flat performance | expression checklist without intention; reaction delayed until speaking; identical delivery throughout | Establish intention, stimulus, and response; allow listening reactions and select a few meaningful vocal or physical cues. See `timing-and-performance.md`. |
+| Jitter or camera drift | conflicting moves or too many camera commands | Choose one dominant move per beat; state stable horizon and focus target; remove redundant lens jargon. |
+| Transition feels abrupt | transition name without visual bridge | Define scene A, the anchor that covers/matches/moves, and scene B; give the transition enough duration. |
+| Action happens at wrong time | no timestamp or overloaded segment | Isolate the event in a dedicated time range and describe the prior and resulting states. |
+
+## 3. Editing and reference failures
+
+| Symptom | Likely cause | Prompt repair |
+|---|---|---|
+| Whole frame changes during local edit | no preserved-region instruction | Name the marked target and list identity, action, background, light, camera, and unedited objects to preserve. |
+| Reference is ignored | unclear role or competing references | Give each reference one responsibility; reduce reference count; repeat the binding near the relevant beat. |
+| White model appears in final style | control scope not stated | Say white model controls only camera, blocking, timing, and trajectory; explicitly request final materials and environment. |
+| Removal leaves artifacts | fill behavior unspecified | State how background, texture, lighting, and occluded geometry should continue after removal. |
+
+## 4. Long-video continuity
+
+| Symptom | Likely cause | Prompt repair |
+|---|---|---|
+| Story resets at every segment | each beat written as an independent scene | Carry forward positions, props, wardrobe, damage, time, and destination; write state A → action → state B. |
+| Ending is missing or rushed | timeline fills all time with setup/action | Budget enough time to perceive the requested result, possibly under the final dialogue; redistribute soft beats without imposing a fixed closing percentage or moving locked anchors. |
+| Too many random cuts | every timestamp requests a new angle | Group related action into longer beats; use a dominant camera grammar; name only motivated transitions. |
+| Long output degrades | maximum duration, subjects, and references used together | Create a shorter stable master; reduce subjects/references; extend in controlled passes or simplify camera changes. |
+
+## 5. Text and audio contamination
+
+| Symptom | Likely cause | Prompt repair |
+|---|---|---|
+| Random subtitles or text | text-bearing references or no negative instruction | Request no subtitles, captions, logos, watermarks, UI, or random text; avoid visible signs/screens unless essential. |
+| Unwanted BGM | audio policy omitted | State no BGM and list audio to retain: dialogue, ambience, and SFX. Repeat globally for long videos. |
+| Dialogue assigned to wrong person | unnamed speaker or crowded scene | Name the speaker, location in frame, time range, voice, emotion, and exact line. |
+| Lip-sync feels wrong | dialogue too long for the shot, delivery mismatch, or incorrect speaker assignment | Check wording, breathing, timing, and speaker binding. Redistribute soft beats or simplify actions first; change locked dialogue or duration only with user authorization. See `timing-and-performance.md`. |
+
+## 6. Repair sequence
+
+When diagnosing, change the smallest number of variables:
+
+1. Identify the first timestamp where the output diverges.
+2. Classify the failure: identity, geometry, motion, camera, timing, reference, edit scope, audio, or text.
+3. Remove contradictory or decorative instructions near that point.
+4. Add one positive lock and one relevant negative constraint.
+5. Shorten or isolate the failing beat.
+6. Reduce reference count or subject count if ambiguity remains.
+7. Generate a short proof before restoring full duration or complexity.
+
+Return a diagnosis with evidence from the user's prompt/output description, then provide a repaired copy-ready prompt. Do not claim certainty when no output artifact was supplied.
