@@ -1,5 +1,5 @@
 interface:
-  display_name: "即梦 Seedance 2.5 提示词优化器"
-  short_description: "生成、重写和诊断可控的即梦 Seedance 2.5 视频提示词"
-  default_prompt: "使用 $jimeng-seedance-25-prompt-optimizer 将我的创意优化成可直接用于即梦 Seedance 2.5 的提示词。"
+  display_name: "雨范AI视频标准提示词"
+  short_description: "融合写实人物描述，按既有商品、场景、人物、服装与镜头框架输出完整视频提示词"
+  default_prompt: "使用 $jimeng-seedance-25-prompt-optimizer，复用已有要求并只补齐缺项；所有出镜人物必须先执行 realistic-character-prompt 的逐角色框架检查，按既有模块与秒段换行输出完整雨范视频提示词。"
 

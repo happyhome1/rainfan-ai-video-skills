@@ -1,0 +1,852 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Modular video prompt workbench input",
+  "description": "Four reusable asset libraries and timed performance beats. Mixed numbers follow declared LibTV input order; paths and node keys do not prove live connections.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "assets": {
+      "type": "object",
+      "properties": {
+        "characters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/character"
+          }
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/product"
+          }
+        },
+        "garments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/garment"
+          }
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scene"
+          }
+        }
+      },
+      "required": [
+        "characters",
+        "products",
+        "garments",
+        "scenes"
+      ],
+      "additionalProperties": false
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "kind": {
+            "enum": [
+              "image",
+              "video",
+              "audio"
+            ],
+            "default": "image"
+          }
+        },
+        "required": [
+          "id",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "selection": {
+      "type": "object",
+      "properties": {
+        "characters": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "products": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "garments": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "scenes": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "required": [
+        "characters",
+        "products",
+        "garments",
+        "scenes"
+      ],
+      "additionalProperties": false
+    },
+    "wearing": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "task": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ratio": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "resolution": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "production_style": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "visual_style": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "emotion": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "generate_audio": {
+          "type": "boolean"
+        },
+        "audio": {
+          "type": "string"
+        },
+        "negative": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "shot_mode": {
+          "enum": [
+            "single_take",
+            "multi_shot"
+          ]
+        },
+        "camera_plan": {
+          "type": "string"
+        },
+        "overview_constraints": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "duration_seconds",
+        "ratio",
+        "resolution",
+        "production_style",
+        "visual_style",
+        "emotion",
+        "generate_audio",
+        "audio",
+        "negative"
+      ],
+      "additionalProperties": false
+    },
+    "shots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "scene": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "camera": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "dialogue": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "speaker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "delivery": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "voice_type": {
+                  "enum": [
+                    "onscreen",
+                    "offscreen",
+                    "voiceover",
+                    "inner"
+                  ]
+                }
+              },
+              "required": [
+                "speaker",
+                "text",
+                "delivery"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sound": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "composition": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "action",
+          "camera",
+          "position",
+          "composition"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "input_order": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "other_references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "media_id": {
+            "$ref": "#/$defs/id"
+          },
+          "scope": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "motion",
+                "camera",
+                "timing",
+                "blocking",
+                "voice",
+                "style"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "media_id",
+          "scope",
+          "note"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "presentations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "holders": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "mode": {
+            "enum": [
+              "handheld",
+              "worn",
+              "placed"
+            ]
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "product",
+          "quantity",
+          "mode"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "assets",
+    "media",
+    "selection",
+    "wearing",
+    "task",
+    "shots"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
+    "reference": {
+      "type": "object",
+      "properties": {
+        "media_id": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "identity",
+              "face",
+              "body",
+              "hair",
+              "skin",
+              "shape",
+              "color",
+              "material",
+              "structure",
+              "surface",
+              "branding",
+              "scale",
+              "detail",
+              "cut",
+              "fit",
+              "layout",
+              "appearance",
+              "lighting",
+              "style"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "note": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "primary",
+            "views",
+            "detail"
+          ]
+        },
+        "view_label": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "media_id",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "character": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "mode": {
+          "enum": [
+            "text",
+            "reference"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        },
+        "locks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "face": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "hair": {
+          "type": "string"
+        },
+        "skin": {
+          "type": "string"
+        },
+        "presence": {
+          "enum": [
+            "onscreen",
+            "offscreen"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "mode",
+        "references"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "presence": {
+                "const": "offscreen"
+              }
+            },
+            "required": [
+              "presence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mode": {
+                "const": "text"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "references": {
+                "maxItems": 0
+              }
+            },
+            "required": [
+              "description"
+            ]
+          },
+          "else": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "mode": {
+                      "const": "text"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "references": {
+                      "maxItems": 0
+                    },
+                    "face": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "body": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    }
+                  },
+                  "required": [
+                    "face",
+                    "body"
+                  ]
+                },
+                "else": {
+                  "properties": {
+                    "references": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "product": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "mode": {
+          "const": "reference"
+        },
+        "description": {
+          "type": "string"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/reference"
+              },
+              {
+                "required": [
+                  "role"
+                ]
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "locks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "variant": {
+          "type": "string"
+        },
+        "attributes": {
+          "type": "object",
+          "properties": {
+            "shape": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string"
+            },
+            "material": {
+              "type": "string"
+            },
+            "structure": {
+              "type": "string"
+            },
+            "surface": {
+              "type": "string"
+            },
+            "branding": {
+              "type": "string"
+            },
+            "scale": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "reference_template": {
+          "enum": [
+            "generic",
+            "bra"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "mode",
+        "references"
+      ],
+      "additionalProperties": false
+    },
+    "garment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "mode": {
+          "enum": [
+            "text",
+            "reference"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        },
+        "locks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "product_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "mode",
+        "references"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "text"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "references": {
+                "maxItems": 0
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "description"
+            ],
+            "not": {
+              "required": [
+                "product_id"
+              ]
+            }
+          },
+          "else": {
+            "anyOf": [
+              {
+                "properties": {
+                  "references": {
+                    "minItems": 1
+                  }
+                }
+              },
+              {
+                "required": [
+                  "product_id"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "scene": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "mode": {
+          "enum": [
+            "text",
+            "reference"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        },
+        "locks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "mode",
+        "references"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "text"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "references": {
+                "maxItems": 0
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "description"
+            ]
+          },
+          "else": {
+            "properties": {
+              "references": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

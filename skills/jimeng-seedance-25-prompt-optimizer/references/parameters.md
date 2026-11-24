@@ -1,45 +1,22 @@
-# Seedance 2.5 parameters and operating limits
+# 参数边界
 
-Source basis: official Jimeng Seedance 2.5 user guide, document revision 8718, retrieved 2026-08-09.
+本包默认平台为 **LibTV**。当前核实源为 `libtv model wanx3.0` / `libtv model star-video2.5`，日期 2026-11-23；详细值和模式说明见 [模型适配](model-adapters.md) 与 [`model-profiles.json`](../assets/model-profiles.json)。
 
-## Input limits
+| 标准生成 | Wan 3.0（主用） | Seedance 2.5（备用） |
+|---|---|---|
+| LibTV model key | `wanx3.0` | `star-video2.5` |
+| 时长 | 2–30 秒，整数 | 4–30 秒，整数 |
+| 图片上限（全能参考） | 10 | 30 |
+| 视频 / 音频上限（全能参考） | 各5 | 各10 |
+| 混合素材总上限 | 20 | 50 |
+| 比例 | adaptive、16:9、4:3、1:1、3:4、9:16 | 左列加 21:9 |
+| 清晰度实际值 | 480P、720P、1080P | 480p、720p、1080p、4k |
+| 音频总开关 | `enableSound=on/off` | `enableSound=on/off` |
 
-| Input | Limit |
-|---|---|
-| Images | Up to 30. Each under 30 MB. jpeg, png, webp, bmp, tiff, gif, heic, heif. Aspect ratio 0.4–2.5. Width and height 300–6000 px. |
-| Videos | Up to 10; combined duration no more than 30 s. Each 2–30 s, with practical tolerance about 1.8–30.2 s. mp4 or mov. 480p–4K. 24–60 FPS. Each under 200 MB. |
-| Audio | Up to 10; combined duration no more than 30 s. Each 2–30 s, with practical tolerance about 1.8–30.2 s. wav or mp3. Each under 15 MB. |
-| Audio-only reference | Supported. |
+容量不是稳定性建议。按当前镜头选择必要素材；数量超限时明确指出，调整素材选择或生产方案，不自动丢弃某件商品的细节图。显式 `input_order` 中未引用但仍接入的素材也计数，不可过滤后伪称满足容量或保持原编号。
 
-## Output and modes
+产品资产每条仍需参考图；“文生视频支持无图”不意味着商品可以变成无图猜款。没有产品的任务可以纯文字组织人物、服装和场景。
 
-- Standard duration: `-1` or 4–30 s, approximately 97–721 frames.
-- Standard resolution options in the source guide: 480p and 720p.
-- Ultra-long video mode: 30–180 s in one generation.
-- Video extension: source video must be 30 s or shorter; one extension can add 4–30 s; a 30 s source plus 30 s extension can produce 60 s.
-- Modes named in the source interface: all-purpose reference, smart editing, ultra-long video, first/last frame.
+当前快照没有完整文件校验规则，也没有独立可调输出 fps 字段；真实上传/执行前经 CLI 检查，不编造文件大小、格式、费用或 fps 参数。4K 是 Seedance 当前 schema 的清晰度选项，不是所有模型均支持。
 
-## Stability guidance
-
-- Prefer 1–5 subjects for subject audio/video references. Six to ten may be less stable.
-- Prefer subject clips of 5–10 s.
-- Prefer 1–8 subjects in images. Nine to twelve may require more retries.
-- Above five subjects, single-view identity images are usually steadier. If multiple views are necessary, use separate images rather than one crowded multi-view sheet.
-- Prefer source videos under 20 s for editing.
-- Prefer 1–5 reference images for video edits. Six to eight may be less stable.
-
-Do not equate a platform maximum with a recommended input. Reduce subjects, reference count, duration, simultaneous edits, and camera complexity when reliability matters.
-
-## Multimodal capabilities in the source guide
-
-- voice/timbre reference;
-- multi-person reference;
-- audio-only drive;
-- remove or separate BGM while retaining speech;
-- local removal or editing;
-- camera/viewpoint modification with spatial extrapolation;
-- green-screen editing;
-- white-model control for blocking and camera paths;
-- bridge two videos with a generated transition;
-- multi-panel storyboard reference.
-
+编辑、首尾帧、延长与长视频需要按目标当下模式另查；原仓库引用的即梦旧版 30–180 秒、参考文件大小等数字不再作为 LibTV 的默认限制。用户要求超出已核实标准模式时，保留创作目标，先核实对应模式或给出有依据的生产单元方案，不能直接假定可单次生成。

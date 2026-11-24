@@ -1,98 +1,51 @@
-# E-commerce, apparel, and lingerie prompts
+# 商品视频与服装专项
 
-## Contents
+适用于杯具、箱包、家电、食品包装、化妆品、服饰等商品。先读 `asset-contract.md`；默认在 LibTV 使用 Wan 3.0，按需切换 Seedance 2.5。商品通用字段不应预设肩带、杯型或模特穿着。
 
-1. Commercial priorities
-2. Product invariants
-3. Recommended timeline
-4. Copy-ready template
-5. Variant strategy
+先确认产品图放几张、每张用途，再补齐四类资产与视频需求；不虚构商品图。输出按 `output-contract.md`：短总体描述、产品、场景、分角色人物/服装、镜头、短负面。
 
-## 1. Commercial priorities
+## 商品事实与展示
 
-Prioritize product truth over cinematic novelty:
+优先保持商品可辨认的轮廓、颜色、结构、表面和已有标识。每个产品 ID / SKU 有自己的多图集合：正面、背面、侧面、结构细节或包装。多图补充同一件商品，不融合不同款式；画面出现两个商品时分别命名、分别绑定。
 
-1. recognizable product silhouette and color;
-2. stable fit and material behavior;
-3. one visible proof per selling point;
-4. readable pacing for mobile viewing;
-5. platform-safe presentation and manual review.
+图片和用户资料能证明什么就写什么。金属反光、布面纹理等可见表现不等于已核实材料成分；手压、拉伸、液体等表现不自动证明柔软、抗菌、防水、舒适或承托功效。价格、认证、品牌声明和性能只采用用户确认的信息。
 
-Do not invent performance claims, certifications, medical effects, prices, discounts, or materials. Preserve user-provided brand and product facts exactly.
+每个镜头聚焦一个可见信息变化，如整体轮廓 → 关键组件 → 使用动作 → 结果。不是所有品类都适合拉伸、开盖、穿着或手持；换商品后重新核对动作、尺度和接触方式，不能只靠换名就假定动作适配。
 
-## 2. Product invariants
+## 通用镜头模板
 
-For apparel or lingerie, lock relevant details globally:
-
-- color and color blocking;
-- cup, neckline, straps, band, side wings, clasps, seams, lace or print pattern;
-- fabric thickness, stretch, sheen, drape, compression, and rebound;
-- logo position and orientation;
-- model face, hair, body proportions, skin tone, and styling;
-- coverage and platform-appropriate framing.
-
-Common failure constraints:
+资产由工作台统一展开，镜头只引用逻辑槽位：
 
 ```text
-禁止肩带消失或增生；禁止杯型、侧翼、蕾丝花纹、缝线和颜色漂移；
-禁止身体比例、胸型、手指或服装结构变形；禁止无关文字、字幕、Logo 和水印。
+【总体描述】参数、媒介、视角与镜头形式，保持两三句。
+【产品】{{product.hero}} 按实际图角色选择主参考、其他视角或局部细节固定段。
+【场景】{{scene.location}} 的布局、地标、光线。
+【人物】{{character.lead}} 的五官与身材来自同一人物资产。
+【服装】{{garment.look}} 独立于人物；由 wearing.lead 指定穿着关系。
+【镜头】每镜写清场景位置、构图、详细动作、机位与运动、台词角色和语气。
+
+镜头 A：观众清楚看见 {{product.hero}} 的整体轮廓；摄影使产品与使用情境同时可读。
+镜头 B：聚焦本商品真实存在的关键结构，交代必要的手部接触和物理结果。
+镜头 C：承接前镜状态，形成可辨认的最终展示；需要文案时给后期留画面空间。
+【负面提示词】仅写当前商品、身份、空间和声音实际需要排除的问题。
 ```
 
-Use only the constraints relevant to the shot.
+这是骨架，不是固定三镜配额或可直接提交的任务；一镜到底用连续节拍，不据段数加切镜。仅商品展示可不选人物/服装；多人、多商品分别注明参考图数、出镜件数和持有人。可编译的合成示例见 `workbench-integration.md`。
 
-## 3. Recommended timeline
+## 服装或内衣作为商品
 
-For a 15–30 second product video:
+仅在产品属于服饰且相关细节确实存在时，锁定领口、肩带、杯型、侧翼、扣件、缝线、蕾丝、图案、下摆或腰头等。面料的垂坠、伸展与回弹保持与已知材料和动作相容。
 
-1. Hook: a clear wearing moment or comfort signal.
-2. Material: macro proof of texture, stretch, softness, breathability, or rebound.
-3. Fit: natural movement such as breathing, raising arms, turning, or walking.
-4. Feature proof: one structural detail shown in use.
-5. Closing: confident stable pose or product hero frame.
+售卖服饰先建 `products` 资产，再用 `garments.product_id` 关联。产品图负责款式和 SKU；人物图负责五官与身材；穿着方式由服装资产补充。不要通过“换模特”把商品款式一起换掉，也不要将服装参考里的人脸带入人物身份。
 
-Avoid stacking several product claims into one action. A shoulder strap shot should prove strap behavior, not simultaneously demonstrate every fabric and support claim.
+本片实际涉及的结构问题才写负面约束。例如肩带镜头可以约束肩带数量与连接，不给所有杯具、箱包视频套上“杯型/胸型/侧翼不变”的禁令。已有 Logo 可以要求保留；“不增加额外 Logo”与“移除商品已有 Logo”是不同任务。
 
-## 4. Copy-ready template
+## 变体生产
 
-```text
-【目标与参数】
-生成 [时长]、[比例] 的高质量生活方式产品短片，使用 Seedance 2.5 [模式]。
+- 换产品：替换产品槽位和对应多图集合，继承未改的人物、服装、场景及已定摄影；核对新产品是否仍适合原动作。
+- 换人物：五官与身材一起替换，服装槽位保持；重新判断穿着和遮挡，不擅自改变衣服。
+- 换服装：只替换衣物或关联商品，保留人物身份。
+- 换场景：只替换空间资产，保持人物与商品；核对通道、台面、光源及新机位是否成立。
+- 换模型：使用同一资产与镜头数据，重新校验模式和参数，不能默默减少参考或改写产品。
 
-【素材绑定】
-@图片1 锁定模特面部、发型与体型；
-@图片2 锁定产品的款式、颜色、结构、纹理和 Logo 位置；
-@图片3 仅参考场景与光线。
-
-【全局设定】
-[品牌气质]，真实自然肤质与面料物理质感，[时间和场景]，[主色调与布光]。
-全片保持模特身份和产品结构一致。镜头稳定克制，动作自然，符合真实穿着逻辑。
-
-[00:00–00:04] 钩子
-[主体初始状态] → [单一可见动作] → [卖点结果]。镜头 [景别与运动]。
-
-[00:04–00:10] 材质
-微距展示 [面料/蕾丝/缝线]；[触摸/拉伸/回弹] 符合真实物理行为，产品结构不变。
-
-[00:10–00:18] 穿着体验
-模特 [抬臂/转身/行走/呼吸]，产品 [贴合/稳定/轻盈] 的结果清楚可见。镜头 [运动]。
-
-[00:18–00:25] 功能证明
-聚焦 [肩带/侧翼/杯型/腰头/面料]，只证明 [一个具体卖点]。
-
-[00:25–00:30] 收尾
-模特自然停下并看向镜头，形成稳定品牌画面，预留后期文案空间但不生成文字。
-
-【声音与约束】
-[环境声/旁白/BGM 策略]。
-保留：人物、产品、背景、光线和镜头连续性。
-禁止：[与镜头相关的结构漂移、身体变形、文字、字幕、Logo 或水印问题]。
-```
-
-## 5. Variant strategy
-
-- First generate one stable master with minimal subjects and camera changes.
-- Use local editing for color or small product changes while explicitly preserving all other regions.
-- Use extension for alternate endings or longer demonstrations.
-- Change only one major variable per ad variant: hook, feature proof, scene, or closing.
-- Keep a version table outside the prompt: reference set, prompt version, duration, mode, result, failure, and next change.
-
+变量对比时控制改动范围；一次明确的多模块替换也允许，但记录真实替换项。结果记录留在工作台数据中，不塞进给视频模型的提示词。实际生成是否执行以及生成数量沿用用户当前授权。
