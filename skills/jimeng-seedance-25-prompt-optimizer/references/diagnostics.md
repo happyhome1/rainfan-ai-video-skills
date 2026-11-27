@@ -16,7 +16,9 @@
 | Different people look like twins | crowded reference, vague faces, no separate bindings | Assign one identity reference per character; add 3–4 distinct facial traits; require distinct faces and no face swapping. |
 | Face drifts after a cut | identity described only once; excessive camera/style changes | Repeat the character reference at the affected beat; lock face, hair, age, and body proportions globally. |
 | Hands or limbs deform | too many simultaneous actions, occlusion, fast motion | Reduce subjects and action complexity; stage one contact at a time; use a clearer angle; describe start and end pose. |
-| Clothing or product structure changes | style language overwhelms geometry | Lock cut, color, straps, seams, pattern, logo position, and material before aesthetic instructions. |
+| Clothing or product structure changes | style language overwhelms geometry | Lock applicable appearance through its asset/reference block; keep shot wording focused on necessary grip, contact and motion, without repeating a style/color list. |
+| Replacement leaves old colors, SKU or wardrobe in shots | appearance copied into timeline text or display names | Apply [shot scope and scene interaction](shot-scope-and-scene-interaction.md); use neutral names, remove redundant static details and verify grip/support compatibility after the swap. |
+| Scene swap breaks action or makes props float | required support, storage or path treated as background decoration | Identify the functional anchor; verify existence, access, capacity/support, occlusion and state handoff before rewriting the affected beat. |
 
 For modular jobs, first inspect `asset-contract.md` and the compiled reference manifest. A character swap must replace face and body together; a garment swap must not inherit its reference model's face. A product swap replaces its complete per-SKU image set, not one fixed image number. Check that unused catalog products were excluded and that selected multi-view pictures still belong to the correct item. A face-only photo is not evidence for body proportions.
 

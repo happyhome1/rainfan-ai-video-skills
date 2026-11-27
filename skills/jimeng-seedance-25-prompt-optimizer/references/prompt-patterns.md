@@ -4,6 +4,8 @@ Shared patterns for LibTV Wan 3.0 (primary) and Seedance 2.5 (secondary). Start 
 
 Before writing a new final prompt, confirm product-image count and each image's role, then missing asset/video/dialogue requirements from `SKILL.md`. Reuse explicit answers. Output order: short overall description → product → scene → characters by role → wardrobe by role → shots → short negatives. The patterns below organize those blocks, not a competing format.
 
+For final prompts, apply [shot scope and scene interaction](shot-scope-and-scene-interaction.md). Define static appearance once in its asset block; use neutral role/item references in shots. Keep only action, state and necessary spatial information, after checking that interaction, support, access and camera visibility work. Do not repeat SKU, color, garment or body-shape lists at each beat.
+
 ## Contents
 
 1. Base generation
@@ -85,7 +87,7 @@ global parameters + reference map + one-sentence story
 + 6–10 second timeline beats + global closing constraints
 ```
 
-Open with target duration and aspect ratio. Repeat reference bindings near distant timeline segments when necessary. Track persistent story state such as carried props, wardrobe, injuries, weather, time of day, and destination.
+Open with target duration and aspect ratio. Include necessary asset definitions in each independently submitted generation unit; within one prompt, use stable references rather than repeating appearance at each beat. Track persistent story state such as carried props, wardrobe, injuries, weather, time of day, and destination.
 
 Use sound or visual anchors to connect beats: a voice recording, vehicle noise, a recurring object, a light source, a door, a screen, or matched motion.
 

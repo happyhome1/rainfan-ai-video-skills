@@ -24,6 +24,8 @@
 
 镜头用 `{{character.lead}}`、`{{product.hero}}`、`{{garment.look}}`、`{{scene.location}}` 引用所选资产名称。脸与身材不能拆成两个身份槽。编译后用可读名称替换槽位，后台 ID 和源路径不写入成品正文。
 
+成品准备同时执行 [镜头去重与场景互动](shot-scope-and-scene-interaction.md)：`name` 会原样展开，应在本次任务副本中用“目标产品”“产品A/B”“人物A服装”“场景1”等中性名称，不把SKU、颜色和外观清单塞进显示名；原库ID/variant/attributes照常保存具体事实。`shots`、`presentations.description`、参考`note`与`camera_plan`仅写执行信息和已检查合理的空间锚点。编译器不自动清理旧数据中的自然语言重复，也不判断场景互动；编译前准备、编译后读回整稿，保持接口与确定性编译行为不变。
+
 | 字段 | 合同 |
 |---|---|
 | 产品 `references[].role` | 每款恰好一张 `primary`；其余为 `views` 或 `detail`，按确认的用途填写，不按数组位置猜 |
