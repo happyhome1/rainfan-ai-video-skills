@@ -1,11 +1,17 @@
 # Prompt patterns
 
+Shared patterns for LibTV Wan 3.0 (primary) and Seedance 2.5 (secondary). Start from `asset-contract.md` and `output-contract.md`; select a target using `model-adapters.md`. The compiler supports standard text/mixed-reference bundles including motion/voice reference roles. Editing, extension and grids below are writing guidance, not extra execution modes.
+
+Before writing a new final prompt, confirm product-image count and each image's role, then missing asset/video/dialogue requirements from `SKILL.md`. Reuse explicit answers. Output order: short overall description → product → scene → characters by role → wardrobe by role → shots → short negatives. The patterns below organize those blocks, not a competing format.
+
+For final prompts, apply [shot scope and scene interaction](shot-scope-and-scene-interaction.md). Define static appearance once in its asset block; use neutral role/item references in shots. Keep only action, state and necessary spatial information, after checking that interaction, support, access and camera visibility work. Do not repeat SKU, color, garment or body-shape lists at each beat.
+
 ## Contents
 
 1. Base generation
 2. Character design
 3. Thirty-second video
-4. Ultra-long video
+4. Long-form planning
 5. Video extension
 6. Smart or advanced editing
 7. Transitions
@@ -16,39 +22,39 @@
 ## 1. Base generation
 
 ```text
-Complete prompt = reference description + one-sentence concept + detailed events + global closing constraints
+Complete prompt = brief overview + product + scene + characters + wardrobe + shots + brief negatives
 ```
 
 - Reference description: reference number and sole intended function.
 - Concept: subject + location + event + genre/style + distinctive camera behavior.
 - Events: causal story beats containing only the action, performance, camera, or sound changes needed at that point; the available categories are not mandatory per-beat fields.
-- Closing constraints: repeat only the invariants that must persist through the whole video.
+- Closing constraints: retain only relevant exclusions and continuity essentials, usually one or two lines. Detailed action and sound policy belong in shots; do not repeat a long list at the end.
+- All connected materials share native `{{Mixed n}}` numbering. A motion video can be Mixed 1 while product images are Mixed 2 and Mixed 3; never restart numbering per asset or media type.
 
 ## 2. Character design
 
 ```text
-Character = age/ethnicity
-          + skin tone and texture
-          + 3–4 facial identifiers
-          + gaze and underlying emotion
-          + hair color/style/state
-          + clothing cut/material/condition
-          + body frame/posture/temperament
+Character identity = description + face + body + optional hair/skin
+Wardrobe = separate garment asset or product-linked garment
+Performance = current intention, gaze and actions in the shot layer
 ```
 
-Use observable features. “Beautiful, cinematic, realistic” cannot replace face geometry, skin texture, hair behavior, fabric, posture, and gaze.
+Keep face and body under the same character ID. In text mode, describe both; in reference mode, use explicit face/body reference roles or supplied text for missing coverage. Clothing, background and momentary performance are not identity. “Beautiful, cinematic, realistic” cannot replace observable features.
 
-For multiple people, define each character separately and assign a reference. State that their faces remain distinct and never swap.
+For multiple people, define separate character slots; each can independently use text or references. Bind garments through `wearing`, not by inheriting the clothes in a face photo. Preserve distinct identities.
+
+A face-only reference can coexist with a text body design. An offscreen voice-only character needs a role and voice direction, without invented face/body/wardrobe.
 
 ## 3. Thirty-second video
 
 Use three layers:
 
 ```text
-Summary title
-+ Multimodal reference layer
-+ Global setting and anti-drift rules
-+ Timestamped script
+Brief overall description
++ Product, scene, character and wardrobe blocks with their reference roles
++ Timestamped shots with spatial positions, composition, detailed actions,
+  camera, named dialogue speakers and explicit delivery
++ Relevant negative prompts
 ```
 
 Global setting:
@@ -70,14 +76,18 @@ Audio.
 
 Four to six beats can be a useful starting point for a 30-second video, not a quota. Choose beats around meaningful turns and fragile action chains. Leave enough time to read the ending, which may overlap the final dialogue rather than requiring a separate freeze or pose. Use `timing-and-performance.md` for dialogue and tightly timed actions.
 
-## 4. Ultra-long video
+For a single take, timestamped entries are continuous performance beats, not cuts. Preserve the chosen phone/locked/following camera behavior and track which hand keeps bearing a prop's weight before the other hand gestures.
+
+## 4. Long-form planning
+
+This is a planning pattern, not a claim that either LibTV target accepts a 30–180 second single request. Check the selected mode's current schema first. Standard compilation is bounded by `parameters.md`; retain the requested story duration and discuss production units only when necessary.
 
 ```text
 global parameters + reference map + one-sentence story
 + 6–10 second timeline beats + global closing constraints
 ```
 
-Open with target duration and aspect ratio. Repeat reference bindings near distant timeline segments when necessary. Track persistent story state such as carried props, wardrobe, injuries, weather, time of day, and destination.
+Open with target duration and aspect ratio. Include necessary asset definitions in each independently submitted generation unit; within one prompt, use stable references rather than repeating appearance at each beat. Track persistent story state such as carried props, wardrobe, injuries, weather, time of day, and destination.
 
 Use sound or visual anchors to connect beats: a voice recording, vehicle noise, a recurring object, a light source, a door, a screen, or matched motion.
 
@@ -86,13 +96,13 @@ Use sound or visual anchors to connect beats: a voice recording, vehicle noise, 
 Always state direction, duration, continuity, and new action:
 
 ```text
-参考 @视频1，向后延长 5 秒。延续原视频的人物、动作方向、机位、镜头速度、光线与环境声。动作自然衔接，禁止生硬切镜，禁止物体凭空出现。新增内容：……
+使用已绑定的源视频，向后延长 5 秒。延续原视频的人物、动作方向、机位、镜头速度、光线与环境声。动作自然衔接，禁止生硬切镜，禁止物体凭空出现。新增内容：……
 ```
 
 For a deliberate transition:
 
 ```text
-参考 @视频1，向后延长 10 秒。在原动作完成后，使用[转场类型]：
+使用已绑定的源视频，向后延长 10 秒。在原动作完成后，使用[转场类型]：
 画面 A 为……；[视觉锚点]完全遮挡/匹配/带动画面；
 画面 B 自然显现为……。景别由……变为……，保持时长和镜头呼吸感协调。
 ```
@@ -146,7 +156,7 @@ Prefer simple line drawings or stick-figure boards when the goal is blocking rat
 State what the white model controls:
 
 ```text
-@视频1 only controls camera path, blocking, positions, timing, and motion trajectory.
+The bound previz source video only controls camera path, blocking, positions, timing, and motion trajectory.
 Do not reproduce the gray/white preview appearance.
 Render final characters, environment, materials, lighting, VFX, and audio according to the following art direction: …
 ```

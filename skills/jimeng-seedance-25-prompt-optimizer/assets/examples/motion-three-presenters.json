@@ -1,0 +1,206 @@
+{
+  "schema_version": "1.0",
+  "assets": {
+    "characters": [
+      {
+        "id": "person-1",
+        "name": "主讲A",
+        "mode": "text",
+        "face": "约30岁中国女性，椭圆脸、清晰眉眼，自信亲和。",
+        "body": "成年女性，体态自然丰满，肩背舒展，比例稳定。",
+        "hair": "低挽盘发。",
+        "references": []
+      },
+      {
+        "id": "person-2",
+        "name": "辅助B",
+        "mode": "text",
+        "face": "约27岁中国女性，方圆脸、自然肤质，神情明朗。",
+        "body": "成年女性，体态自然丰满，肩背舒展，比例稳定。",
+        "hair": "利落高盘发。",
+        "references": []
+      },
+      {
+        "id": "person-3",
+        "name": "辅助C",
+        "mode": "text",
+        "face": "约34岁中国女性，偏长脸、自然肤质，神情从容。",
+        "body": "成年女性，体态自然丰满，肩背舒展，比例稳定。",
+        "hair": "偏分低髻。",
+        "references": []
+      }
+    ],
+    "products": [
+      {
+        "id": "sample",
+        "name": "本次文胸商品",
+        "mode": "reference",
+        "reference_template": "bra",
+        "references": [
+          {
+            "media_id": "front",
+            "role": "primary",
+            "scope": [
+              "shape",
+              "color",
+              "surface"
+            ]
+          },
+          {
+            "media_id": "views",
+            "role": "views",
+            "view_label": "三视图",
+            "scope": [
+              "structure"
+            ]
+          }
+        ]
+      }
+    ],
+    "garments": [
+      {
+        "id": "dress-1",
+        "name": "香槟白长裙",
+        "mode": "text",
+        "description": "香槟白不透肤长袖合体长裙，胸腰剪裁自然，裙摆支持行走。",
+        "references": []
+      },
+      {
+        "id": "dress-2",
+        "name": "雾霾蓝长裙",
+        "mode": "text",
+        "description": "雾霾蓝不透肤长袖合体长裙，胸腰剪裁自然，裙摆支持行走。",
+        "references": []
+      },
+      {
+        "id": "dress-3",
+        "name": "燕麦粉长裙",
+        "mode": "text",
+        "description": "燕麦粉不透肤长袖合体长裙，胸腰剪裁自然，裙摆支持行走。",
+        "references": []
+      }
+    ],
+    "scenes": [
+      {
+        "id": "hall",
+        "name": "机场贵宾厅长廊",
+        "mode": "text",
+        "description": "暖金日落光下的现代机场贵宾厅，屏风一侧留有柔和转角与开阔通道，可前进、向左右展开及容纳摄影机后退跟随。",
+        "references": []
+      }
+    ]
+  },
+  "media": [
+    {
+      "id": "motion",
+      "kind": "video",
+      "source": "examples-only/depth-motion.mp4"
+    },
+    {
+      "id": "front",
+      "kind": "image",
+      "source": "examples-only/front.png"
+    },
+    {
+      "id": "views",
+      "kind": "image",
+      "source": "examples-only/views.png"
+    }
+  ],
+  "input_order": [
+    "motion",
+    "front",
+    "views"
+  ],
+  "other_references": [
+    {
+      "media_id": "motion",
+      "scope": [
+        "motion",
+        "camera",
+        "timing",
+        "blocking"
+      ],
+      "note": "无彩色纹理、无音轨的深度白膜视频，仅提供拐弯行进、展开队形、正面跟随及手势节奏；不继承灰阶、人物外观、服装、场景或音轨。"
+    }
+  ],
+  "selection": {
+    "characters": {
+      "lead": "person-1",
+      "left": "person-2",
+      "right": "person-3"
+    },
+    "products": {
+      "hero": "sample"
+    },
+    "garments": {
+      "lookA": "dress-1",
+      "lookB": "dress-2",
+      "lookC": "dress-3"
+    },
+    "scenes": {
+      "location": "hall"
+    }
+  },
+  "wearing": {
+    "lead": "lookA",
+    "left": "lookB",
+    "right": "lookC"
+  },
+  "presentations": [
+    {
+      "product": "hero",
+      "quantity": 3,
+      "holders": {
+        "lead": 1,
+        "left": 1,
+        "right": 1
+      },
+      "mode": "handheld",
+      "description": "三人各持一件同款同色样品，产品正面朝镜头；A右手持续握住实体上缘承重，左手可释放、抬指后回托；B与C各自双手稳持，不交换。"
+    }
+  ],
+  "task": {
+    "title": "合成示例：动作视频与三人展示",
+    "duration_seconds": 8,
+    "ratio": "9:16",
+    "resolution": "720p",
+    "production_style": "真实彩色产品展示视频，正面平视跟随，一镜到底。",
+    "visual_style": "自然彩色摄影，柔和侧前方光照清楚呈现人物及产品。",
+    "emotion": "从容自信，展开队形时自然微笑。",
+    "generate_audio": true,
+    "audio": "仅A普通话口播和必要脚步环境声，B与C安静随行。",
+    "negative": [
+      "无字幕、BGM、促销贴纸、UI或水印。",
+      "不变脸、不换装、不改产品款色；不复制商品，不畸变、穿模或悬空。"
+    ],
+    "shot_mode": "single_take"
+  },
+  "shots": [
+    {
+      "start": 0,
+      "end": 4,
+      "scene": "location",
+      "position": "{{character.lead}}位于前景，{{character.left}}与{{character.right}}在纵深后方；三人沿屏风旁转角向前行进。",
+      "composition": "正面中近景，优先保留A完整头部、前身、双手与整件产品，后排两人队形可见。",
+      "action": "第一帧三人已各持一件{{product.hero}}，连续沿转角向前，B与C按参考节奏先后向两侧展开。",
+      "camera": "沿动作参考正面后退跟随，背景有连续视差。"
+    },
+    {
+      "start": 4,
+      "end": 8,
+      "scene": "location",
+      "position": "A保持前景，B与C展开于画面左后方与右后方。",
+      "composition": "延续同一构图，三件产品相互分开可读。",
+      "action": "{{character.lead}}右手持续承重，左手释放后抬起食指轻点强调，随后回托产品下缘；B与C稳持各自商品，安静微笑。",
+      "camera": "延续正面跟随，收尾自然减速，不另加特写。",
+      "dialogue": [
+        {
+          "speaker": "lead",
+          "text": "看这一款，细节就在这里。",
+          "delivery": "带笑分享，强调“细节”，口播与抬指动作并行。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "verified_at": "2026-11-23",
+  "platform": "libtv",
+  "cli_version": "1.2.0",
+  "default_target": "wan3.0",
+  "profiles": {
+    "wan3.0": {
+      "model_key": "wanx3.0",
+      "display_name": "Wan 3.0",
+      "priority": "primary",
+      "source_command": "libtv model wanx3.0",
+      "duration_seconds": {
+        "min": 2,
+        "max": 30,
+        "step": 1
+      },
+      "ratios": [
+        "adaptive",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": {
+        "480p": "480P",
+        "720p": "720P",
+        "1080p": "1080P"
+      },
+      "image_max": 10,
+      "prompt_max_length": 20000,
+      "media_max": {
+        "image": 10,
+        "video": 5,
+        "audio": 5,
+        "total": 20
+      }
+    },
+    "seedance2.5": {
+      "model_key": "star-video2.5",
+      "display_name": "Seedance 2.5",
+      "priority": "secondary",
+      "source_command": "libtv model star-video2.5",
+      "duration_seconds": {
+        "min": 4,
+        "max": 30,
+        "step": 1
+      },
+      "ratios": [
+        "adaptive",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16",
+        "21:9"
+      ],
+      "resolutions": {
+        "480p": "480p",
+        "720p": "720p",
+        "1080p": "1080p",
+        "4k": "4k"
+      },
+      "image_max": 30,
+      "prompt_max_length": null,
+      "media_max": {
+        "image": 30,
+        "video": 10,
+        "audio": 10,
+        "total": 50
+      }
+    }
+  }
+}

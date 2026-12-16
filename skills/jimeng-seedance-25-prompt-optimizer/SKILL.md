@@ -1,146 +1,105 @@
 ---
 name: jimeng-seedance-25-prompt-optimizer
-description: Create, rewrite, compress, translate, and diagnose prompts for Jimeng/Dreamina Seedance 2.5 video generation. Use when a user asks for 即梦、Dreamina or Seedance 2.5 prompts, time-coded video scripts, 4–30 second videos, 30–180 second long videos, video extension, smart/advanced video editing, multimodal references, character consistency, voice reference, storyboard grids, transitions, green screen, white-model/previz rendering, or fixes for unstable, deformed, off-prompt, subtitle/BGM-contaminated outputs.
+description: 创建、复刻、重构、替换、压缩和诊断雨范AI视频标准提示词；用于商品口播、多图商品参考、人物外貌设计、连续动作与镜头，以及提示词工作台JSON编译。整合写实人物描述，默认LibTV Wan 3.0，按需适配Seedance 2.5。仅设计人物单图时使用realistic-character-prompt；仅拆解原视频时使用video-breakdown-prompts。
 ---
 
-# Jimeng Seedance 2.5 Prompt Optimizer
+# 雨范AI视频标准提示词
 
-Turn a creative brief, rough prompt, reference set, or failed generation into a prompt that Seedance 2.5 can execute with clear identities, timing, continuity, physical actions, audio, and constraints.
+先维护模型无关的资产和镜头，再适配平台。默认 **LibTV / Wan 3.0**，备用 **LibTV / Seedance 2.5**；不自动运行备用生成。技术名称保留兼容，能力不限于即梦。
 
-## Required workflow
+## 用途、依赖与边界
 
-1. Classify the request: create, optimize, compress, translate, extend, edit, diagnose, or adapt.
-2. Select the generation mode from the routing table.
-3. Extract explicit facts and separate them from safe assumptions. Do not invent unavailable reference media.
-4. Assign one clear responsibility to every referenced image, video, or audio clip.
-5. Lock global invariants before writing the timeline.
-6. Check timing feasibility and performance intent, then write only the meaningful changes in each beat.
-7. Add only failure constraints relevant to the scene.
-8. Run the quality gate before returning the result.
+- 接收本次已确认的要求，交付干净可复制的视频提示词；沿用既有成品框架、商品固定文本、素材编号和编译接口。
+- 需要拆解原片时，由 `video-breakdown-prompts` 提供有依据的画面、动作、声音和原片时间锚点，本技能负责最终编译。视频分析材料不自动成为模型的视频参考；用户不要视频参考时，把观察到的动作与运镜转写为文字。
+- **最终提示词只要包含出镜人物，必须先读取并使用 [写实人物提示词](../realistic-character-prompt/SKILL.md)**，再执行 [人物融合规则](references/character-integration.md#强制人物框架检查) 的逐角色框架检查。新写、复刻、改稿、压缩、复用已确认人物都适用，不能以“人物已有描述”跳过。复用时保留身份并补齐本次成品中的关键描述；仅声音角色不设计脸或身材，无出镜人物时不强制人物流程。
+- 仅人物单图任务由写实人物技能处理，仅原片拆解任务由视频拆解技能处理。
+- 完整成品、改稿与替换均执行 [镜头去重与场景互动](references/shot-scope-and-scene-interaction.md)：静态设定各归资产模块；镜头用中性指代，只保留动作、状态变化及经合理性判断确需的空间关系。产品款色由参考控制，不把具体SKU、色名与装饰清单重复写进镜头。
 
-Ask a question only when a missing choice materially changes the prompt, such as incompatible target durations or an absent reference the user explicitly requires. Otherwise state concise assumptions and proceed.
+## 输入契约：生成前只补问缺项
 
-## Mode routing
+写一条新的成品提示词前，先确认仍缺失且影响结果的输入。**首先问产品参考图放几张、每张是什么用途**，不能因为有两张就默认第二张是三视图。常见为一、二、三张，更多图片按实际职责和模型容量处理。
 
-| User intent | Mode | Read |
+同时确认人物、场景、服装分别有图、文字设计还是不使用，以及出镜人数、样品数量、视频模式、时长、画幅、声音和台词要求。已有明确回答、已提交的表单和已有提示词直接复用；修改颜色、压缩文本、维护 Skill 或写通用空模板不重新整套问询。
+
+简短问法：“这次放几张产品图，各自是正面、其他视角还是局部细节？人物、场景、服装哪些有参考，哪些按文字设计？”只补问尚未确定的部分，不虚构素材或先写成品再补问。
+
+| 输入 | 完成条件与缺失分支 |
+|---|---|
+| 任务与已定内容 | 知道是新写、复刻还是局部修改，区分确认事实、参考可见内容和允许设计的部分；仅改人物不重做创意 |
+| 四类资产 | 每类明确使用/不使用、有图/文字设计；商品必须有图，每张有已确认职责。型号或款式关系含糊时不猜 |
+| 出镜与商品关系 | 分清商品款数、参考图数、实物样品数、持有人数，以及穿着/手持/摆放；仅声音角色单独标明 |
+| 视频与声音 | 生成总时长用整数秒；参考原片的非整数时长按普通四舍五入取整（0.5进一）。画幅与方式明确，区分一条完整生成、一镜到底、多镜头、延长或编辑，记录字幕、音乐和锁定台词要求 |
+| 结构化输入 | JSON 沿用现有 schema；编译器只接收已填写数据，不负责补问、看图、设计人物或判断美丑 |
+
+不使用某类资产的任务，不为填满框架补造该资产。通用模板中的占位说明不是已提供或已上传的媒体。
+
+参考视频头尾仅1—2个原始帧的孤立异场景/突变，按无意义帧默认排除，不写进人物、镜头或剧情；拆解端内部记录即可，无需再次确认。生成总时长按参考视频实测时长普通四舍五入，例如15.139秒→15秒、15.5秒→16秒；细则见 [时序与表演](references/timing-and-performance.md)。
+
+## 工作流程与完成标准
+
+1. 识别任务：新写、重构、替换、压缩、诊断，或编辑/延长。沿用已定剧情、台词、动作、媒介、构图与时序；最新修改覆盖旧设定，避免同时保留红裙/白裙、10秒/15秒等过期要求。
+2. 建立四类独立资产及稳定 ID。五官和身材属于同一人物；服装单独绑定。商品按款式/SKU 分组，多角度不是多款商品。对每位出镜人物先执行写实人物框架：确定身份任务，逐项核对年龄定位、脸型骨相、眉眼、鼻唇、妆发肤质、体态神情，再写入原有人物字段；服装、场景和镜头分别归位。已有身份先复核并沿用，不随机重设计，也不把人物单图的构图覆盖到视频。
+3. 记录本次选择、穿着关系、商品出镜件数和持有人。**商品款数、参考图数、实物样品数、持有人数分别记录**：同款两张参考图可以对应三人各持一件。
+4. 分配每份素材的控制范围，包括可选的动作/深度白膜视频、机位和音色参考；不要让一个参考覆盖人物、商品、衣服和场景全部属性。
+5. 按 [镜头去重与场景互动](references/shot-scope-and-scene-interaction.md) 建立镜头层：先判断物件/场景是否影响互动、支撑、路径、遮挡或关键摄影，再核对可达、容纳、承重与连续性。成立后写最少必要的空间关系、详细动作和前后状态、机位变化、角色台词与语气；不逐拍复述外貌、体型、服装与环境装饰。完整成品在【镜头】显式保留连续覆盖总时长的起止秒段及对应台词；一镜到底按连续节拍组织，不把时间段改成切镜。
+6. 根据当前素材接入顺序生成 `{{Mixed n}}` 引用；再映射目标模型已核实的设置。替换资产后重编清单，避免旧图序与旧商品残留。
+7. 检查动作因果、空间与遮挡、对白时间和最终状态。文本校验不代表视频效果通过；写提示词、写画布、实际生成分别遵循当前授权。
+
+| 步骤 | 完成标准 |
+|---|---|
+| 1 | 修改范围、最新要求和不可改项清楚 |
+| 2 | 四类资产职责分开；人物可辨认，脸与身材同属一份身份，已确认人物不被擅自重设计 |
+| 3—4 | 数量与持有关系成立；动作有前后状态、真实接触与承重，声源和镜头连续性明确 |
+| 5—6 | 参考仅控制已声明职责；编号按真实顺序或明确标出的待接入规划，模式参数有依据 |
+| 7 | 成品符合输出合同，锁定台词逐字保留，冲突在成品外说明，不把静态通过当作视频验收 |
+
+## 四类资产边界
+
+| 模块 | 有图 | 无图 / 替换规则 |
 |---|---|---|
-| New 4–30 second video | Standard generation | `references/prompt-patterns.md` |
-| One-shot 30–180 second story | Ultra-long video | `references/prompt-patterns.md` and `references/parameters.md` |
-| Continue an existing video | Video extension | `references/prompt-patterns.md` |
-| Change or remove a local element | Smart/advanced/video editing | `references/prompt-patterns.md` |
-| Use images, video, audio, voices, multiple people, storyboard grids, green screen, or white-model reference | Multimodal generation | `references/parameters.md` and `references/prompt-patterns.md` |
-| Repair blur, jitter, deformation, identity drift, weak edits, bad transitions, random text, or unwanted BGM | Diagnosis | `references/diagnostics.md` |
-| E-commerce, apparel, lingerie, product demonstration, or ad variants | Commercial product video | `references/ecommerce-apparel.md` plus the relevant mode reference |
+| 人物 | 同一 ID 内绑定脸、全身等参考，逐图注明职责；脸图只控制脸也可以 | 用文字补全五官和身材。换人物整体替换身份，服装不随照片继承；仅声音角色只定义角色与声音职责 |
+| 产品 | 必须有图；明确主参考、其他视角、细节图，各 SKU 独立 | 不提供无图猜款。商品事实以图片及用户确认资料为准，不能编造不可见结构、材质参数或功效 |
+| 服装 | 衣物图只管款式与材质；售卖商品上身时链接产品 ID | 文字设计独立于人物与场景。取消服装参考后移除其绑定，不继承脸图/场景图里的衣服 |
+| 场景 | 按指定范围继承布局、环境、光线 | 静态外观定义一次；镜头仅保留经互动判断必要的空间锚点。换场景/机位核对可达、支撑、遮挡和路径，不把普通场景图一律当首帧 |
 
-Read only the referenced files needed for the selected route. Treat numeric limits in `references/parameters.md` as the source revision dated 2026-08-09. If the user asks for the latest limits or exact UI availability, verify current official product information before making a definitive claim.
+人物五官与身材一起保存，不要求同一张图同时呈现二者；只有脸图时可用明确文字设计身材。产品的旋转、手持/穿着、摆放、握点和承重属于镜头执行，不塞进产品外观。丈夫在镜头后说话等仅声音角色不需要脸、身材或服装参考。
 
-For dialogue, emotional performance, tightly timed actions, or short inserts, also read `references/timing-and-performance.md`. For generation duration or minimum-length decisions, read `references/parameters.md`, including for short standard clips.
+## 输出契约：沿用原有成品格式
 
-## Build the prompt
+固定主框架：**【总体描述】→【产品】→【场景】→【人物_A/B…】→【服装_A/B…】→【镜头】→【负面提示词】**。多人按角色拆块；不使用的资产不编造内容。
 
-Use this order unless the selected mode requires a narrower edit command:
+- **总体描述保持两三句**：模型与参数、拍摄媒介/视角/镜头形式、少量决定性要求。详细剧情、光线、持物、表演与声音各归所属段，不重复铺陈。
+- 产品采用已确认的短段：正面主参考、其他视角补充、局部细节补充，**有哪类图才写哪段**。文胸使用已固定的三段措辞；其他品类使用通用版本，不套杯型、蕾丝等部件。固定文本见 [`product-reference-text.json`](assets/product-reference-text.json)。商品库 `description` / `attributes` 不自动展开到成品；显式 `locks` 保留。
+- 人物是强制交付检查项：逐角色执行写实人物框架，按“年龄与定位→脸型骨相→眉眼→鼻唇→妆发肤质→体态与神情”的顺序呈现适用信息；仅笼统形容词不能通过。结果仍放入【人物_A/B…】，参考锁定与复用人物按人物融合规则处理，不编造被参考图锁定的另一张脸。服装归【服装_A/B…】，动作、表演与摄影归【镜头】或所属场景；不追加独立人物生图稿或内部能力卡。
+- 全部素材共用实际接入序号 `{{Mixed 1}}`、`{{Mixed 2}}`……，不按产品或媒体类型重启编号，不生成不存在的引用。未接入时明确这是接入规划，不能称已绑定。
+- 镜头需要时细分构图与站位、持物、连续动作与运镜、对白表演、声音。谁在场景哪一侧、用哪只手承重、释放后做什么、台词由谁以什么语气说清楚，不能为压缩而删掉因果。
+- 产品/人物/服装/场景的静态细节各定义一次；镜头总则、参考备注和逐秒段均不重复SKU、色名、五官、体型与穿搭清单。必要的握点、接触目标、支撑和空间锚点保留并检查成立；固定机位等全段规则定义一次，各拍写实际变化。固定对白不因模板化改词。
+- **成品保留秒段和真实换行**：模块标题、正文、秒段及台词按 [输出合同](references/output-contract.md#成品秒段与换行) 分行；手动写入 CLI 也执行同一要求，写入后读回核对，不把本地排版当成平台已保存。
+- **负面段通常一两行**，只留本条必要的画面/声音排除项和连续性底线，不重复逐项禁止每个部件和动作。用户要求字幕、音乐等时不得套用相反禁令；用户明确锁定的额外限制保留。
 
-```text
-【目标与参数】
-【素材绑定】
-【全局设定】
-【时间轴 / 故事线】
-【声音设计】
-【连续性与禁止项】
-```
+可复制的骨架与压缩示例见 [输出合同](references/output-contract.md)。不要把某个范例的丈夫POV、文胸、白裙、人数、时长或全身景别设成所有任务默认值。
 
-### Target and parameters
+## 按需读取
 
-State duration, aspect ratio, resolution, generation mode, and intended result when known. Do not invent unsupported controls, weights, seed syntax, camera hardware, or resolution options.
+| 当前工作 | 资料 |
+|---|---|
+| 所有包含出镜人物的成品；含复用、改稿和压缩 | [写实人物提示词](../realistic-character-prompt/SKILL.md) ＋ [人物融合规则](references/character-integration.md) |
+| 输出框架、固定产品段、总述与负面压缩 | [输出合同](references/output-contract.md) |
+| 所有成品、改稿与资产替换的镜头去重；场景互动合理性 | [镜头去重与场景互动](references/shot-scope-and-scene-interaction.md) |
+| 四类资产、有图/无图、参考职责 | [资产合同](references/asset-contract.md) |
+| 表单、JSON、槽位替换、编译器 | [工作台接口](references/workbench-integration.md)、[`workbench.schema.json`](assets/workbench.schema.json)、[`asset-templates.json`](assets/asset-templates.json) |
+| LibTV 模型、素材绑定和参数 | [模型适配](references/model-adapters.md)、[参数边界](references/parameters.md) |
+| 分镜、白膜参考、编辑、延长 | [提示词模式](references/prompt-patterns.md) |
+| 商品或服装视频 | [商品视频](references/ecommerce-apparel.md) |
+| 台词、表演、紧密动作 | [时序与表演](references/timing-and-performance.md) |
+| 失败原因、空间或连续性冲突 | [诊断](references/diagnostics.md) |
 
-### Reference binding
+## 交付与反查
 
-Bind references by upload order and function:
+普通使用交干净可复制的提示词和实际参考顺序，后台 ID、路径、校验解释留在正文外。工作台使用另交资产、选择、穿着关系、镜头和设置。
 
-```text
-@图片1：人物面部、发型与体型
-@图片2：服装或产品结构、颜色与纹理
-@视频1：动作节奏与镜头轨迹
-@音频1：旁白音色
-```
+核对旧身份/颜色/款式/图片序号是否残留，同一商品是否误复制，手是否同时抓不兼容的两件物品，口播与动作能否并行。锁定台词逐字保留；时间不足时说明冲突，不靠吞字、强制加速或擅自缩短原句解决。缺产品图、参考职责冲突或模型容量不足时指出具体缺口，不默默删图或改款。
 
-Do not let one reference silently control unrelated properties. Repeat a reference near the segment where it matters when the timeline is long.
+交付前按镜头去重规则做替换反查：产品款色通用指代、人物外貌与穿搭不在镜头复述，无关背景不带入动作；必要场景/道具互动已核对合理性。JSON编译前准备中性显示名，编译后读回整稿；编译成功不等于完成语义去重或空间验证。
 
-### Global invariants
-
-Specify only observable, persistent properties:
-
-- environment, time of day, visual style, lighting, and physical material behavior;
-- character identity, face, hair, body proportions, wardrobe, and signature details;
-- product geometry, color, texture, logo placement, and structural details;
-- camera grammar and intended emotional progression;
-- audio policy: dialogue, ambience, sound effects, voice, BGM, or silence.
-
-### Timeline
-
-Write long or tightly controlled videos with timestamps. Define persistent settings once; each beat should describe its meaningful action or performance change. The following fields are a planning aid, not mandatory output slots:
-
-```text
-[start–end] Stage name
-Visible action: subject state → action → resulting state.
-Camera: shot size, angle, movement, focus, and transition anchor.
-Environment/physics: contact, inertia, cloth, fluid, particles, or light response.
-Emotion or narrative purpose: what this beat communicates.
-Audio: dialogue, ambience, SFX, BGM state.
-```
-
-Maintain causal continuity. Do not reset positions, props, wardrobe, lighting, or damage state at each timestamp unless the story explicitly changes them.
-
-Omit unchanged lighting, wardrobe, audio policy, lens details, and decorative micro-actions from individual beats. Expand contact, occlusion, handoffs, and object handling only where the causal sequence is fragile. A quiet reaction or held result can be a complete beat; do not invent movement merely to fill a template.
-
-Distinguish user-required time anchors from approximate beat boundaries. Estimate speech and action duration before fitting the timeline; a faster-speech instruction is not a timing check. Distinguish the edited insert length from the platform's generation length. See `references/timing-and-performance.md` for the decision procedure.
-
-For emotional dialogue, establish what the character wants, what triggers a change, and how they respond. Select a small number of expressive cues per emotional beat rather than prescribing a separate facial and bodily gesture for every sentence.
-
-### Constraints
-
-Pair each negative instruction with the intended preserved result where possible:
-
-```text
-仅把裤子改为黑色；保留人物面部、发型、上衣、动作、构图、背景、光线和镜头运动不变。
-```
-
-Avoid dumping generic negatives. Prioritize constraints that prevent likely failures in the current scene.
-
-## Output contract
-
-Unless the user requests another format, return:
-
-1. `可直接使用的提示词` — one clean copy-ready prompt.
-2. `建议设置` — mode, duration, aspect ratio, resolution, and reference order when relevant.
-3. `优化说明` — at most five concise bullets explaining material changes; omit for users who asked for prompt only.
-4. `风险提示` — only concrete risks such as too many subjects, excessive duration, conflicting references, or IP/likeness concerns.
-
-If optimizing an existing prompt, preserve the user's story, brand facts, product claims, dialogue, and desired style unless they explicitly authorize creative changes. Do not silently replace their concept with a different one.
-
-If information is missing, use bracketed placeholders only for genuinely user-specific facts, such as `[产品颜色]` or `[旁白文案]`. Prefer reasonable defaults for camera and pacing.
-
-## Quality gate
-
-Before returning, verify:
-
-- Every reference has a unique, explicit role.
-- Duration and timestamps agree; fixed anchors are preserved and approximate boundaries allow natural phrasing. Generation duration and intended edit length are checked separately against the selected mode.
-- Each beat has a meaningful action, reaction, or held result; unchanged settings and obligatory filler gestures are omitted.
-- Character, wardrobe, product, space, light, and audio continuity are explicit where needed.
-- Camera instructions are physically compatible and not over-specified.
-- Speech, breathing, handoffs, and serial actions plausibly fit the allotted time; overlap is used only where physically possible. Estimates are not presented as measured or guaranteed timing.
-- Emotional changes follow character intent and a stimulus, with selective vocal or physical cues rather than a checklist of expressions.
-- Transition A, visual anchor, and resulting B are all named.
-- Editing prompts identify both the changed region and preserved regions.
-- No unsupported parameter, fabricated reference, or conflicting instruction remains.
-- No named copyrighted style or living-person likeness is introduced unless supplied and appropriate; prefer descriptive visual traits.
-
-## Core principles
-
-- Direct the scene; do not merely decorate it with adjectives.
-- Describe observable motion and physical consequences.
-- Lock identities and product structure before adding cinematic flourish.
-- Use the fewest references that reliably control the result.
-- Treat maximum platform limits as capacity, not a stability recommendation.
-- For difficult scenes, produce a stable short master first, then extend or edit variants.
+人物交付前必须逐角色核对框架覆盖情况：有具体面部结构、妆发与必要体态，已读取写实人物源技能，已确认身份未被擅自更换，服装与商品事实没有混入人物身份；缺项先按本次允许设计范围补齐或保留可靠参考锁定，再交付。仅更换产品、服装、场景时保留人物；修人物不变更已确认台词、产品和镜头方案。默认交付一条整合后的完整视频提示词；用户只要替换段时按其范围交付。

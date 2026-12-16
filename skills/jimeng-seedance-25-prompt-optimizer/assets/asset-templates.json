@@ -1,0 +1,143 @@
+{
+  "usage": "Form prototypes only. Fill IDs, content, verified reference scopes and media before validation.",
+  "character": {
+    "text": {
+      "id": "",
+      "name": "",
+      "mode": "text",
+      "description": "",
+      "references": [],
+      "locks": [],
+      "face": "",
+      "body": "",
+      "hair": "",
+      "skin": ""
+    },
+    "reference": {
+      "id": "",
+      "name": "",
+      "mode": "reference",
+      "description": "",
+      "references": [
+        {
+          "media_id": "",
+          "scope": [
+            "face",
+            "body"
+          ],
+          "note": ""
+        }
+      ],
+      "locks": [],
+      "face": "",
+      "body": "",
+      "hair": "",
+      "skin": ""
+    },
+    "voice_only": {
+      "id": "",
+      "name": "",
+      "presence": "offscreen",
+      "mode": "text",
+      "description": "",
+      "references": [],
+      "locks": []
+    }
+  },
+  "product": {
+    "reference": {
+      "id": "",
+      "name": "",
+      "mode": "reference",
+      "description": "",
+      "references": [
+        {
+          "media_id": "",
+          "scope": [
+            "shape",
+            "structure",
+            "color"
+          ],
+          "note": "",
+          "role": "primary"
+        }
+      ],
+      "locks": [],
+      "category": "",
+      "variant": "",
+      "attributes": {
+        "shape": "",
+        "color": "",
+        "material": "",
+        "structure": "",
+        "surface": "",
+        "branding": "",
+        "scale": ""
+      },
+      "reference_template": "generic"
+    }
+  },
+  "garment": {
+    "text": {
+      "id": "",
+      "name": "",
+      "mode": "text",
+      "description": "",
+      "references": [],
+      "locks": []
+    },
+    "reference": {
+      "id": "",
+      "name": "",
+      "mode": "reference",
+      "description": "",
+      "references": [
+        {
+          "media_id": "",
+          "scope": [
+            "cut",
+            "material"
+          ],
+          "note": ""
+        }
+      ],
+      "locks": []
+    },
+    "from_product": {
+      "id": "",
+      "name": "",
+      "mode": "reference",
+      "product_id": "",
+      "description": "",
+      "references": [],
+      "locks": []
+    }
+  },
+  "scene": {
+    "text": {
+      "id": "",
+      "name": "",
+      "mode": "text",
+      "description": "",
+      "references": [],
+      "locks": []
+    },
+    "reference": {
+      "id": "",
+      "name": "",
+      "mode": "reference",
+      "description": "",
+      "references": [
+        {
+          "media_id": "",
+          "scope": [
+            "layout",
+            "lighting"
+          ],
+          "note": ""
+        }
+      ],
+      "locks": []
+    }
+  }
+}

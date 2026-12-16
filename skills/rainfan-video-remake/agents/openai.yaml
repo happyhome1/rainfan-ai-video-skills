@@ -1,0 +1,7 @@
+interface:
+  display_name: "雨范AI视频复刻"
+  short_description: "统一读取素材与需求，串联视频精细拆解、人物设计和雨范标准提示词交付"
+  default_prompt: "使用 $rainfan-video-remake，读取本次素材与要求，联动精细拆解和雨范提示词工作台；凡有出镜人物先执行 realistic-character-prompt 的逐角色框架检查，再交付完整复刻提示词。"
+
+policy:
+  allow_implicit_invocation: true

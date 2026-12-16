@@ -1,0 +1,194 @@
+{
+  "schema_version": "1.0",
+  "assets": {
+    "characters": [
+      {
+        "id": "wife",
+        "name": "妻子",
+        "mode": "reference",
+        "body": "成年女性，身材自然丰腴，肩背舒展，腰线清楚，比例全片稳定。",
+        "hair": "深棕色微卷长发披肩。",
+        "references": [
+          {
+            "media_id": "face",
+            "scope": [
+              "face"
+            ],
+            "note": "只控制脸部身份，身材和服装按文字生成。"
+          }
+        ]
+      },
+      {
+        "id": "husband",
+        "name": "丈夫",
+        "presence": "offscreen",
+        "mode": "text",
+        "description": "丈夫持手机拍摄，只在镜头后以普通话与妻子交谈。",
+        "references": []
+      }
+    ],
+    "products": [
+      {
+        "id": "sample",
+        "name": "本次文胸商品",
+        "mode": "reference",
+        "reference_template": "bra",
+        "references": [
+          {
+            "media_id": "front",
+            "role": "primary",
+            "scope": [
+              "shape",
+              "color",
+              "surface"
+            ]
+          },
+          {
+            "media_id": "views",
+            "role": "views",
+            "view_label": "三视图",
+            "scope": [
+              "structure"
+            ]
+          }
+        ]
+      }
+    ],
+    "garments": [
+      {
+        "id": "white-dress",
+        "name": "白色长袖连衣裙",
+        "mode": "text",
+        "description": "不透肤的白色小立领长袖合体连衣裙，前胸与腰腹平整，剪裁有合理立体容积，裙长过膝，支持自然抬臂。",
+        "references": []
+      }
+    ],
+    "scenes": [
+      {
+        "id": "market",
+        "name": "精品超市红酒区",
+        "mode": "reference",
+        "references": [
+          {
+            "media_id": "space",
+            "scope": [
+              "layout",
+              "appearance",
+              "lighting"
+            ],
+            "note": "仅取空间、酒架和暖光，不继承图中人物、服装或商品。"
+          }
+        ]
+      }
+    ]
+  },
+  "media": [
+    {
+      "id": "face",
+      "kind": "image",
+      "source": "examples-only/face.png"
+    },
+    {
+      "id": "space",
+      "kind": "image",
+      "source": "examples-only/space.png"
+    },
+    {
+      "id": "front",
+      "kind": "image",
+      "source": "examples-only/front.png"
+    },
+    {
+      "id": "views",
+      "kind": "image",
+      "source": "examples-only/views.png"
+    }
+  ],
+  "input_order": [
+    "face",
+    "space",
+    "front",
+    "views"
+  ],
+  "selection": {
+    "characters": {
+      "lead": "wife",
+      "voice": "husband"
+    },
+    "products": {
+      "hero": "sample"
+    },
+    "garments": {
+      "look": "white-dress"
+    },
+    "scenes": {
+      "location": "market"
+    }
+  },
+  "wearing": {
+    "lead": "look"
+  },
+  "presentations": [
+    {
+      "product": "hero",
+      "quantity": 1,
+      "holders": {
+        "lead": 1
+      },
+      "mode": "handheld",
+      "description": "第一帧妻子已双手分别提住两根肩带，产品正面朝镜头，位于身体前侧，不与衣裙融合；右手持续承重，左手松开后指向杯面，结束保持单手稳持。"
+    }
+  ],
+  "task": {
+    "title": "合成示例：手机购物单镜头",
+    "duration_seconds": 10,
+    "ratio": "9:16",
+    "resolution": "720p",
+    "production_style": "真实手机购物视频，丈夫第一人称POV，全程一镜到底，轻微自然手持。",
+    "overview_constraints": "丈夫只在镜头后说话、不出镜；产品独立手持展示，不上身、不影响服装。",
+    "visual_style": "自然暖白光，商品配色真实，面部与完整商品清楚。",
+    "emotion": "夫妻轻松交谈，妻子从容自然。",
+    "generate_audio": true,
+    "audio": "普通话现场对白与轻微商场环境声。",
+    "negative": [
+      "无字幕、BGM、促销贴纸、UI或水印。",
+      "不变脸、不换装、不改产品款色；不复制商品，不畸变、穿模或悬空。"
+    ],
+    "shot_mode": "single_take",
+    "camera_plan": "侧前方平视观察，头顶至膝盖的中景，头顶留空；展示时手机轻快前探一点后停住，保留完整头部及商品，不机械反复推拉。"
+  },
+  "shots": [
+    {
+      "start": 0,
+      "end": 4,
+      "scene": "location",
+      "position": "{{character.lead}}站在{{scene.location}}酒架前方，丈夫位于她侧前方的镜头后。",
+      "composition": "妻子位于画面中部偏右，完整头部与产品同框。",
+      "action": "{{character.lead}}已双手稳持{{product.hero}}，看向丈夫镜头，听到问句后带笑回应。",
+      "camera": "轻微自然手持，构图基本停留。",
+      "dialogue": [
+        {
+          "speaker": "voice",
+          "text": "老婆，这件在哪儿买的？",
+          "delivery": "好奇亲切，自然提问。"
+        }
+      ]
+    },
+    {
+      "start": 4,
+      "end": 10,
+      "scene": "location",
+      "position": "人物保持酒架前原位，商品保持在身体前侧。",
+      "composition": "仍保留完整头部、双手和整件产品。",
+      "action": "{{character.lead}}回答时右手稳持{{product.hero}}，左手先释放再指向杯面边缘，避开主要花纹，话落后自然停留。",
+      "camera": "随商品展示轻快前探少许后收住，不改变观察侧。",
+      "dialogue": [
+        {
+          "speaker": "lead",
+          "text": "雨范直播间，你看这个细节。",
+          "delivery": "含笑分享，后半句顺势指向商品。"
+        }
+      ]
+    }
+  ]
+}

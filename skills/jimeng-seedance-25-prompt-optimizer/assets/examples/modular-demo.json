@@ -1,0 +1,306 @@
+{
+  "schema_version": "1.0",
+  "assets": {
+    "characters": [
+      {
+        "id": "person-a",
+        "name": "示例模特甲",
+        "mode": "reference",
+        "description": "同一位成年模特。",
+        "references": [
+          {
+            "media_id": "person-face",
+            "scope": [
+              "face",
+              "hair"
+            ],
+            "note": "面部特写"
+          },
+          {
+            "media_id": "person-body",
+            "scope": [
+              "body"
+            ],
+            "note": "全身比例"
+          }
+        ],
+        "locks": [
+          "五官和身材作为同一人物保持一致"
+        ]
+      },
+      {
+        "id": "person-b",
+        "name": "示例模特乙",
+        "mode": "text",
+        "description": "一位成年模特。",
+        "face": "方圆脸、浓眉、平直鼻梁、轮廓清晰的唇线",
+        "body": "中等身量、肩背舒展、四肢比例协调",
+        "hair": "短直黑发",
+        "references": []
+      }
+    ],
+    "products": [
+      {
+        "id": "cup-a",
+        "name": "示例白色杯具",
+        "mode": "reference",
+        "category": "杯具",
+        "variant": "white-a",
+        "description": "同一款杯具的正面与把手细节。",
+        "attributes": {
+          "shape": "圆柱杯身",
+          "color": "白色",
+          "structure": "单侧弧形把手"
+        },
+        "references": [
+          {
+            "media_id": "cup-front",
+            "scope": [
+              "shape",
+              "color"
+            ],
+            "note": "正面",
+            "role": "primary"
+          },
+          {
+            "media_id": "cup-detail",
+            "scope": [
+              "structure",
+              "surface"
+            ],
+            "note": "把手与表面细节",
+            "role": "detail"
+          }
+        ]
+      },
+      {
+        "id": "bag-b",
+        "name": "示例黑色箱包",
+        "mode": "reference",
+        "category": "箱包",
+        "variant": "black-b",
+        "description": "同一款箱包的整体与五金细节。",
+        "attributes": {
+          "shape": "长方轮廓",
+          "color": "黑色",
+          "structure": "顶部提手与拉链开口"
+        },
+        "references": [
+          {
+            "media_id": "bag-front",
+            "scope": [
+              "shape",
+              "color"
+            ],
+            "note": "整体",
+            "role": "primary"
+          },
+          {
+            "media_id": "bag-detail",
+            "scope": [
+              "structure",
+              "detail"
+            ],
+            "note": "提手与拉链细节",
+            "role": "detail"
+          }
+        ]
+      },
+      {
+        "id": "jacket-c",
+        "name": "示例蓝色外套商品",
+        "mode": "reference",
+        "category": "服饰",
+        "attributes": {
+          "color": "蓝色",
+          "structure": "翻领与前开襟"
+        },
+        "references": [
+          {
+            "media_id": "jacket-front",
+            "scope": [
+              "shape",
+              "color"
+            ],
+            "note": "正面",
+            "role": "primary"
+          },
+          {
+            "media_id": "jacket-back",
+            "scope": [
+              "structure",
+              "detail"
+            ],
+            "note": "背面",
+            "role": "views",
+            "view_label": "背面"
+          }
+        ]
+      }
+    ],
+    "garments": [
+      {
+        "id": "look-a",
+        "name": "示例米色衬衫",
+        "mode": "reference",
+        "references": [
+          {
+            "media_id": "look-front",
+            "scope": [
+              "cut",
+              "material",
+              "color"
+            ],
+            "note": "只取衣物，不继承图中模特"
+          }
+        ]
+      },
+      {
+        "id": "look-b",
+        "name": "示例灰色上衣",
+        "mode": "text",
+        "description": "灰色圆领长袖上衣，自然合身，不带额外图案。",
+        "references": []
+      },
+      {
+        "id": "look-c",
+        "name": "示例商品外套穿搭",
+        "mode": "reference",
+        "product_id": "jacket-c",
+        "description": "自然敞开穿着。",
+        "references": []
+      }
+    ],
+    "scenes": [
+      {
+        "id": "studio-a",
+        "name": "示例展示空间甲",
+        "mode": "reference",
+        "description": "保留图中的展示台与通道关系。",
+        "references": [
+          {
+            "media_id": "studio",
+            "scope": [
+              "layout",
+              "appearance",
+              "lighting"
+            ],
+            "note": "只取场景，不继承图中人物和商品"
+          }
+        ]
+      },
+      {
+        "id": "studio-b",
+        "name": "示例展示空间乙",
+        "mode": "text",
+        "description": "暖灰展示空间，木质展示台居中，右侧通道留空，左侧窗光柔和，背景简洁。",
+        "references": []
+      }
+    ]
+  },
+  "media": [
+    {
+      "id": "person-face",
+      "source": "examples-only/person-face.png",
+      "kind": "image"
+    },
+    {
+      "id": "person-body",
+      "source": "examples-only/person-body.png",
+      "kind": "image"
+    },
+    {
+      "id": "cup-front",
+      "source": "examples-only/cup-front.png",
+      "kind": "image"
+    },
+    {
+      "id": "cup-detail",
+      "source": "examples-only/cup-detail.png",
+      "kind": "image"
+    },
+    {
+      "id": "bag-front",
+      "source": "examples-only/bag-front.png",
+      "kind": "image"
+    },
+    {
+      "id": "bag-detail",
+      "source": "examples-only/bag-detail.png",
+      "kind": "image"
+    },
+    {
+      "id": "jacket-front",
+      "source": "examples-only/jacket-front.png",
+      "kind": "image"
+    },
+    {
+      "id": "jacket-back",
+      "source": "examples-only/jacket-back.png",
+      "kind": "image"
+    },
+    {
+      "id": "look-front",
+      "source": "examples-only/look-front.png",
+      "kind": "image"
+    },
+    {
+      "id": "studio",
+      "source": "examples-only/studio.png",
+      "kind": "image"
+    }
+  ],
+  "selection": {
+    "characters": {
+      "lead": "person-a"
+    },
+    "products": {
+      "hero": "cup-a"
+    },
+    "garments": {
+      "look": "look-a"
+    },
+    "scenes": {
+      "location": "studio-a"
+    }
+  },
+  "wearing": {
+    "lead": "look"
+  },
+  "task": {
+    "title": "可替换商品展示示例",
+    "duration_seconds": 12,
+    "ratio": "9:16",
+    "resolution": "720p",
+    "production_style": "真人商品展示短片，固定观察结合克制的镜头推进。",
+    "visual_style": "中性自然色调，柔和侧光塑形，保留真实表面与肤质，人物与商品清楚可辨。",
+    "emotion": "由注意人物自然转向辨认商品结构，结尾留下清晰印象。",
+    "generate_audio": true,
+    "audio": "仅环境声和动作声，无 BGM，无旁白。",
+    "negative": [
+      "无字幕、BGM、促销贴纸、UI或水印。",
+      "不变脸、不换装、不改产品款色；不复制商品，不畸变、穿模或悬空。"
+    ],
+    "shot_mode": "multi_shot"
+  },
+  "shots": [
+    {
+      "start": 0,
+      "end": 5,
+      "scene": "location",
+      "action": "{{character.lead}}保持站在展示台后，双手先轻搭台沿；右手抬起，停在{{product.hero}}侧后方，掌心微向上，引导视线落到商品，手指不遮挡商品轮廓。",
+      "camera": "摄影机从展示台正前方略偏一侧固定观察，焦点兼顾人物与商品。",
+      "position": "{{character.lead}}站在{{scene.location}}的展示台后，{{product.hero}}摆在台面中部，右侧通道保持畅通。",
+      "composition": "半身中景，人物位于画面左侧，商品在前景偏右；手部与商品同时可见。"
+    },
+    {
+      "start": 5,
+      "end": 12,
+      "scene": "location",
+      "action": "承接前镜姿势，{{character.lead}}的右手继续停在{{product.hero}}侧后方，不触碰或遮住商品；视线随镜头注意点落向商品结构，最后自然收手回到台沿。",
+      "camera": "从同一观察侧缓慢推进，焦点转到商品结构；结束时稳定停留。",
+      "position": "{{character.lead}}保持展示台后的位置，{{product.hero}}仍在台面中部，人物与商品之间的距离不变。",
+      "composition": "商品近景保留完整轮廓及关键结构，人物在后景一侧自然停留。"
+    }
+  ]
+}
