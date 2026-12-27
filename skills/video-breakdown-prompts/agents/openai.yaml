@@ -1,7 +1,7 @@
 interface:
   display_name: "雨范视频精细拆解"
-  short_description: "核对原片镜头、连续动作与音画时间轴，衔接雨范标准提示词进行文字复刻"
-  default_prompt: "使用 $video-breakdown-prompts 精细拆解这个视频，核对真实镜头、动作与声音，将已核实的时间轴交给雨范AI视频标准提示词工作台；沿用已确认素材与要求。"
+  short_description: "先看全片节奏，再回看关键动作、核实切点和音画时序，支持雨范文字复刻"
+  default_prompt: "使用 $video-breakdown-prompts 精细拆解这条视频，先理解全片节奏，再回看关键动作与切点，核对声音并沿时间轴复查，沿用已确认的素材和要求。"
 
 policy:
   allow_implicit_invocation: true
