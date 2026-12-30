@@ -4,7 +4,7 @@ Shared patterns for LibTV Wan 3.0 (primary) and Seedance 2.5 (secondary). Start 
 
 Before writing a new final prompt, confirm product-image count and each image's role, then missing asset/video/dialogue requirements from `SKILL.md`. Reuse explicit answers. Output order: short overall description → product → scene → characters by role → wardrobe by role → shots → short negatives. The patterns below organize those blocks, not a competing format.
 
-For final prompts, apply [shot scope and scene interaction](shot-scope-and-scene-interaction.md). Define static appearance once in its asset block; use neutral role/item references in shots. Keep only action, state and necessary spatial information, after checking that interaction, support, access and camera visibility work. Do not repeat SKU, color, garment or body-shape lists at each beat.
+For every product prompt, apply [the reusable product rules](reusable-product.md). Bind each product to its image using 产品A, 产品B and so on. Keep product color, model numbers and variant-specific descriptions out of the entire prompt, including dialogue and negatives. For final prompts, apply [shot scope and scene interaction](shot-scope-and-scene-interaction.md). Define static appearance once in its asset block; use neutral role/item references in shots. Keep only action, state and necessary spatial information, after checking that interaction, support, access and camera visibility work. Do not repeat SKU, color, garment or body-shape lists at each beat.
 
 ## Contents
 

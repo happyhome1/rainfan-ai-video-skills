@@ -1,7 +1,7 @@
 interface:
   display_name: "雨范视频精细拆解"
   short_description: "先详细描述整条视频，再核实创意、逐镜商品、表演、运镜与音画证据"
-  default_prompt: "使用 $video-breakdown-prompts 拆解这条视频，先详细描述，再对照关键帧与声音核实动作、商品关系、运镜和节奏，分开原片与改编。"
+  default_prompt: "使用 $video-breakdown-prompts 拆解这条视频，先详细描述，再对照关键帧与声音核实动作、商品关系、运镜和节奏，分开原片与改编。若转写提示词，商品仅按产品代号和图片绑定，全文不写商品颜色。"
 
 policy:
   allow_implicit_invocation: true

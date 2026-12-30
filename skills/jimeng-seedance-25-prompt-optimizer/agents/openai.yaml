@@ -1,4 +1,4 @@
 interface:
   display_name: "雨范AI视频标准提示词"
   short_description: "先做写实人物与逐镜动作设计，再整合真实商品或造型道具，核对完整视频提示词"
-  default_prompt: "使用 $jimeng-seedance-25-prompt-optimizer 编写雨范完整提示词。有出镜人物时先按写实人物技能完成设计，保留关键动作与台词，整合后复核。"
+  default_prompt: "使用 $jimeng-seedance-25-prompt-optimizer 编写雨范完整提示词。有出镜人物时先按写实人物技能完成设计，保留关键动作与台词。商品外观只由图锁定，用产品A、产品B等引用并复核全文。"

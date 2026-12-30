@@ -2,6 +2,8 @@
 
 最终写作依据是 [工作台入口](../../jimeng-seedance-25-prompt-optimizer/SKILL.md) 与 [输出合同](../../jimeng-seedance-25-prompt-optimizer/references/output-contract.md)。需要 JSON 时再读 [工作台接口](../../jimeng-seedance-25-prompt-optimizer/references/workbench-integration.md)。观察时只写看见的人物。写提示词时所有出镜人物按 [人物融合规则](../../jimeng-seedance-25-prompt-optimizer/references/character-integration.md) 设计或复核。
 
+交给工作台前执行 [通用换款规则](../../jimeng-seedance-25-prompt-optimizer/references/reusable-product.md)。原片可按可见色彩区分不同实物，内部维护映射。对外仅交代产品A、产品B等与主图、补图、动作的关系，商品颜色和具体款式不抄入任一成品段。动作依赖的握点、位置与承重继续保留。
+
 ## 三份信息分开
 
 - **原片分析**：真实时间轴、人物/商品状态、构图、运镜、对白和证据。

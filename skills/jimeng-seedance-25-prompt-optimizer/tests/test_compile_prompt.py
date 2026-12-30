@@ -23,7 +23,8 @@ class CompileTests(unittest.TestCase):
 
     def test_swap_product_removes_old_sku_without_changing_other_assets(self):
         result = compiler.compile_bundle(self.data, overrides=["product.hero=bag-b"])
-        self.assertIn("示例黑色箱包", result["prompt"])
+        self.assertIn("产品A　{{Mixed ", result["prompt"])
+        self.assertNotIn("示例黑色箱包", result["prompt"])
         self.assertNotIn("示例白色杯具", result["prompt"])
         self.assertNotIn("单侧弧形把手", result["prompt"])
         self.assertFalse({"cup-front", "cup-detail"} & self.ids(result))
@@ -47,15 +48,18 @@ class CompileTests(unittest.TestCase):
 
     def test_two_products_keep_their_own_multi_image_groups(self):
         result = compiler.compile_bundle(self.data, overrides=["product.companion=bag-b"])
-        self.assertIn("示例白色杯具", result["prompt"])
-        self.assertIn("示例黑色箱包", result["prompt"])
+        self.assertIn("产品A　{{Mixed ", result["prompt"])
+        self.assertNotIn("示例白色杯具", result["prompt"])
+        self.assertIn("产品B　{{Mixed ", result["prompt"])
+        self.assertNotIn("示例黑色箱包", result["prompt"])
         ownership = {m["id"]: {u["asset_id"] for u in m["uses"]} for m in result["reference_manifest"]}
         self.assertEqual(ownership["cup-detail"], {"cup-a"})
         self.assertEqual(ownership["bag-detail"], {"bag-b"})
 
     def test_product_linked_clothing_inherits_product_images_and_binding(self):
         result = compiler.compile_bundle(self.data, overrides=["garment.look=look-c"])
-        self.assertIn("示例蓝色外套商品", result["prompt"])
+        self.assertIn("产品B　{{Mixed ", result["prompt"])
+        self.assertNotIn("示例蓝色外套商品", result["prompt"])
         self.assertIn("款式与素材沿用产品", result["prompt"])
         self.assertTrue({"jacket-front", "jacket-back"} <= self.ids(result))
         self.assertNotIn("look-front", self.ids(result))
@@ -68,7 +72,8 @@ class CompileTests(unittest.TestCase):
         result = compiler.compile_bundle(self.data)
         self.assertNotIn(product["description"], result["prompt"])
         self.assertNotIn(product["attributes"]["material"], result["prompt"])
-        self.assertIn("示例白色杯具", result["prompt"])
+        self.assertIn("产品A　{{Mixed ", result["prompt"])
+        self.assertNotIn("示例白色杯具", result["prompt"])
         self.assertTrue({"cup-front", "cup-detail"} <= self.ids(result))
         self.assertIn("正面", result["prompt"])
         self.assertEqual(self.data, before)

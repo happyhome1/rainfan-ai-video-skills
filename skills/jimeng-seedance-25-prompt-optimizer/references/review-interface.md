@@ -2,6 +2,12 @@
 
 从本技能目录运行 `python -X utf8 scripts/review_delivery.py jobs.json`。仅使用标准库，逐条输出 JSON 到标准输出，不联网、不调用模型、不写入项目。相对路径以 jobs.json 所在目录为准。自写批量脚本用同一模块的 `check_prompt(text, plan, order=..., draft=...)`、`check_items(plan, actual)` 和 `review_jobs(jobs, base)`，提交前发现问题先修正，汇总只读实际结果。整体退出码 0 表示目标阶段的适用项证据齐且通过，1 表示待核实，2 表示有失败或无效输入。先读每条的 goal。通过文本检查不能报成片通过。
 
+## 换款模板
+
+[通用换款规则](reusable-product.md) 适用于全部商品正文。`products` 用 A、B 等连续大写字母作为键。每一款主图前写产品A、产品B等，补同一款的图片不新增代号。`items` 也用这些字母。校验映射本身，不能仅比对引用总数。多产品每拍明确应出现的代号。草稿同时检查槽位标签与空槽、填入后的替换文字。
+
+若只拿到原生稿，在本技能目录运行 `python -X utf8 scripts/product_template.py prompt.txt` 筛查。退出码 0 仅表示没命中静态规则，不代表语义已经通过。文件任务另在 `prompt.template` 记录全文换款检查，具体说明代号、主图和例外颜色实际属于什么。无商品时无需此项。旧证据需按现版重新核实。
+
 ## 一条最小示范
 
 单条可用对象，批量用对象数组，片号唯一。下列示例只有提示词阶段，完整样例在 [测试数据](../tests/fixtures/review/jobs.json)。
@@ -23,7 +29,7 @@
 
 ## 复核与证据
 
-1. 首次执行得到每条 `signature`、错误和待核项。复核者对照 [原片、成稿、接入与实际成片](../../rainfan-video-remake/references/quality-review.md)。从本次目标独立回读每拍商品，填到证据文件的 `items`，不能直接赋计划数组。无商品可省略。每个检查写具体定位和观察。例子只示范一个项目，其余项仍待核实：
+1. 首次执行得到每条 `signature`、错误和待核项。复核者对照 [原片、成稿、接入与实际成片](../../rainfan-video-remake/references/quality-review.md)。从本次目标独立回读每拍商品，填到证据文件的 `items`，不能直接赋计划数组。无商品可省略。每个检查写具体定位和观察。商品的图像对应与通用性分别在 `prompt.products` 和 `prompt.template` 写依据。例子只示范一个项目，其余项仍待核实：
 
 ```json
 {"signature":"从本版报告复制","items":[["B","A"],["A"]],"checks":{

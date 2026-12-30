@@ -22,16 +22,16 @@
 }
 ```
 
-镜头用 `{{character.lead}}`、`{{product.hero}}`、`{{garment.look}}`、`{{scene.location}}` 引用所选资产名称。脸与身材不能拆成两个身份槽。编译后用可读名称替换槽位，后台 ID 和源路径不写入成品正文。
+镜头用 `{{character.lead}}`、`{{product.hero}}`、`{{garment.look}}`、`{{scene.location}}` 引用所选资产名称。脸与身材不能拆成两个身份槽。商品槽位编译为产品A、产品B等。后台 ID 和源路径不写入成品正文。
 
-成品准备同时执行 [镜头去重与场景互动](shot-scope-and-scene-interaction.md)：`name` 会原样展开，应在本次任务副本中用“目标产品”“产品A/B”“人物A服装”“场景1”等中性名称，不把SKU、颜色和外观清单塞进显示名；原库ID/variant/attributes照常保存具体事实。`shots`、`presentations.description`、参考`note`与`camera_plan`仅写执行信息和已检查合理的空间锚点。编译器不自动清理旧数据中的自然语言重复，也不判断场景互动；编译前准备、编译后读回整稿，保持接口与确定性编译行为不变。
+成品准备同时执行 [镜头去重与场景互动](shot-scope-and-scene-interaction.md)：按 [通用换款规则](reusable-product.md) 将商品库外观与真实模板隔离。商品从选择的第一个独立 ID 开始编号为产品A、产品B等，仅通过穿着关联补入的商品排在后面。相同 ID 沿用同一代号。商品主图可在任意实际输入位置。原库 `name`、`variant`、`attributes` 保留，只在任务副本改写商品和同源服装的可见称呼。`shots`、`presentations.description`、参考`note`与`camera_plan`仅写执行信息和已检查合理的空间锚点。编译器不自动清理旧数据中的自然语言重复，也不判断场景互动；编译前准备、编译后读回整稿，保持接口与确定性编译行为不变。
 
 | 字段 | 合同 |
 |---|---|
 | 产品 `references[].role` | 每款恰好一张 `primary`；其余为 `views` 或 `detail`，按确认的用途填写，不按数组位置猜 |
 | 产品 `reference_template` | `generic` 默认跨品类短段，`bra` 为已确认的文胸三段；见 [`product-reference-text.json`](../assets/product-reference-text.json) |
 | 参考 `view_label` | 明确视角，例如“三视图”或“背面”；`primary` 默认正面，主图非正面时显式更名；未声明的 `views` 只称“其他视角” |
-| 产品 `description` / `attributes` / 图片 `note` | 库内审核和清单信息，不默认扩写固定产品段；显式 `locks` 保留到成品 |
+| 产品 `description` / `attributes` / 图片 `note` | 只在库内和清单保留。`locks` 不得重新写入商品颜色、款号或装饰清单 |
 | 人物 `presence` | 默认 `onscreen`；`offscreen` 是不出镜的声音角色，仅需文字角色说明，不需要五官、身材和服装 |
 | `media[].kind` | `image` / `video` / `audio`，省略时兼容图片；`source` 是交接路径或资源地址，不证明已经上传 |
 | `other_references` | 动作、机位、调度、节奏、音色或风格素材的 `media_id`、`scope`、`note`；四类外观资产只直接绑定图片 |
@@ -139,7 +139,7 @@ python3 -m venv .venv
 python -X utf8 scripts/compile_prompt.py job.json --review-plan plan.json --output bundle.json
 ```
 
-只编译未加计划的旧输入仍可用。新做批量任务还要将原生正文另存后，用 [批量检查](review-interface.md) 回读各拍件数和证据。编译器不会替调用者判断画面。
+不传计划也检查正文。出现商品色名等冲突会在写文件之前报错，需核实原句和商品归属。新做批量任务还要将原生正文另存后，用 [批量检查](review-interface.md) 回读各拍件数和证据。编译器不会替调用者判断画面。
 
 ## 验证
 

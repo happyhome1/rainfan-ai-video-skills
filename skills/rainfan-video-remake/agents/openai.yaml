@@ -1,7 +1,7 @@
 interface:
   display_name: "雨范AI视频复刻"
   short_description: "串联原片拆解、创意与商品改编、独立人物设计，交付并复核雨范视频提示词"
-  default_prompt: "使用 $rainfan-video-remake 复刻这条视频，先详细还原原片和要保留的创意，逐人完成人物设计，再交付核对过的完整雨范提示词。"
+  default_prompt: "使用 $rainfan-video-remake 复刻这条视频，先详细还原原片和要保留的创意，逐人完成人物设计。商品只用产品A、产品B等代号绑定图片，核对全文没有商品颜色和款号后交付。"
 
 policy:
   allow_implicit_invocation: true

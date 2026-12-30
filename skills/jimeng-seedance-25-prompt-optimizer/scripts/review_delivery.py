@@ -8,6 +8,9 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from runpy import run_path
+
+TEMPLATE = run_path(str(Path(__file__).with_name('product_template.py')))
 
 HEADER = re.compile(r"^【([^】\n]+)】[ \t]*$", re.M)
 STAMP = re.compile(r"^\[(?:(?:镜头\d+|连续节拍)\s*)?(\d+(?:\.\d+)?)\s*[–—~-]\s*(\d+(?:\.\d+)?)秒\][ \t]*$", re.M)
@@ -104,17 +107,31 @@ def chunks(text, pattern):
 def check_draft(draft, products):
     """Check required front-view slots. Other input roles are counted separately."""
     require(isinstance(draft, dict) and isinstance(draft.get("slots"), list), "草稿缺少 slots")
-    primaries = []
+    primaries, errors = [], []
     for slot in draft["slots"]:
         require(isinstance(slot, dict), "槽位不是对象")
         tags, title = slot.get("tagNames", []), slot.get("label", "")
+        require(isinstance(tags,list) and isinstance(title,str),"槽位标签类型错误")
+        product_slot = "产品" in title or any(str(tag).startswith("产品") for tag in tags)
+        for key in ("label","emptyText","filledText"):
+            clause = slot.get(key)
+            if not clause:
+                continue
+            require(isinstance(clause,str), "槽位文案类型错误")
+            if TEMPLATE["color_risk"](clause,direct=product_slot) or TEMPLATE["SKU"].search(clause):
+                errors.append(f"槽位 {slot.get('position','?')} 的 {key} 存在产品色名或款号")
         if slot.get("type") == "image" and ("产品图类型>正面图" in tags or
                 ("产品" in title and "正面" in title)):
             if slot.get("minCount", 1):
                 require(slot.get("minCount", 1) == 1, "主图槽位须与商品逐一对应")
-                primaries.append(slot.get("position", -1) + 1)
-    return [] if sorted(primaries) == sorted(products.values()) else [
-        f"必需商品主图槽位{sorted(primaries)}与需求{sorted(products.values())}不同"]
+                pos = slot.get("position", -1) + 1
+                primaries.append(pos)
+                for code in TEMPLATE["ALIAS"].findall(title):
+                    if products.get(code) != pos:
+                        errors.append(f"槽位标签产品{code}与计划主图不符")
+    if sorted(primaries) != sorted(products.values()):
+        errors.append(f"必需商品主图槽位{sorted(primaries)}与需求{sorted(products.values())}不同")
+    return errors
 
 
 def check_prompt(text, plan, *, order=None, draft=None):
@@ -123,6 +140,7 @@ def check_prompt(text, plan, *, order=None, draft=None):
     require(nonblank(text), "提示词为空")
     text = text.replace("\r\n", "\n")
     errors = []
+    errors.extend(TEMPLATE["template_errors"](text, plan["products"]))
     if order is not None and order != plan["media"]:
         errors.append("实际素材顺序与计划不同")
     if draft is not None:
@@ -155,6 +173,9 @@ def check_prompt(text, plan, *, order=None, draft=None):
         if titles[0] != "总体描述" or titles[-2:] != ["镜头", "负面提示词"]:
             errors.append("模块顺序不符")
     shots = parts.get("镜头", "")
+    missing_roles=set(plan["products"]) - set(TEMPLATE["ALIAS"].findall(shots))
+    if missing_roles:
+        errors.append("镜头未使用对应产品代号 " + "、".join("产品"+k for k in sorted(missing_roles)))
     actual = {h[3:] for h in parts if h.startswith("人物_")}
     for heading in parts:
         if heading.startswith("服装_") and heading[3:] not in actual:
@@ -182,6 +203,10 @@ def check_prompt(text, plan, *, order=None, draft=None):
         if "end" in beat and abs(beat["end"] - end) > 1e-6:
             errors.append(f"第{i}拍结束时间与锁定值不符")
         last = end
+        if len(plan["products"]) > 1:
+            named = set(TEMPLATE["ALIAS"].findall(body))
+            if set(beat["items"]) - named:
+                errors.append(f"第{i}拍缺少应出镜的产品代号，不能只写第一件或仅写字母")
         for phrase in beat.get("keep", []):
             if phrase not in body:
                 errors.append(f"第{i}拍丢失约定原文 {phrase}")
@@ -228,7 +253,7 @@ def required_checks(plan, goal):
     if plan["source"]:
         checks.append("source.observation")
     if plan["products"]:
-        checks.append("prompt.products")
+        checks.extend(["prompt.products", "prompt.template"])
     if plan["people"]:
         checks.append("prompt.people")
     if goal in {"binding", "film"}:
@@ -285,7 +310,7 @@ def evaluate(job, base):
             film_hash = digest_file(base/job["film"])
         else:
             pending.append("未提供实际交付文件")
-    payload = [job["id"], goal, plan, prompt, draft, order, film_hash, method, attempts,
+    payload = ["rainfan-template-v2.1", job["id"], goal, plan, prompt, draft, order, film_hash, method, attempts,
                job.get("edits"), job.get("version"), job.get("inputs")]
     signature = hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True,
                                allow_nan=False).encode("utf-8")).hexdigest()

@@ -7,6 +7,10 @@ description: 创建、复刻、重构、替换、压缩和诊断雨范AI视频�
 
 先维护模型无关的资产和镜头，再适配平台。默认 **LibTV / Wan 3.0**，备用 **LibTV / Seedance 2.5**；不自动运行备用生成。技术名称保留兼容，能力不限于即梦。
 
+## 商品成品的通用规则
+
+先读 [通用换款规则](references/reusable-product.md)。单款也称产品A，多款依次产品A、产品B等。在【产品】按实际 `{{Mixed n}}` 编号一款一组，补图、同款多件不新增代号。**整份正文只以图锁定商品外观，禁止用文字写商品颜色、色差、深浅、局部配色、型号或单款外观清单。** 不论手写、编译、改稿、压缩、模板示例、锁定备注、口播和负面词都检查。商品上身仍引用产品代号。非售卖的造型、独立服装、道具、灯光与背景可以保留必要颜色。人物、服装等静态信息只在所属段说明。交付前用换图测试复核。
+
 ## 用途、依赖与边界
 
 - 接收本次已确认的要求，交付干净可复制的视频提示词；沿用既有成品框架、商品固定文本、素材编号和编译接口。
@@ -61,7 +65,7 @@ description: 创建、复刻、重构、替换、压缩和诊断雨范AI视频�
 固定主框架：**【总体描述】→【产品】→【场景】→【人物_A/B…】→【服装_A/B…】→【镜头】→【负面提示词】**。多人按角色拆块；不使用的资产不编造内容。
 
 - **总体描述保持两三句**：模型与参数、拍摄媒介/视角/镜头形式、少量决定性要求。详细剧情、光线、持物、表演与声音各归所属段，不重复铺陈。
-- 真实商品按实际参考角色选择 [固定段](assets/product-reference-text.json)。文胸沿用已确认措辞，其他商品使用通用版，保留 `locks`。创意道具按 [商品视频](references/ecommerce-apparel.md) 锁定限定范围，不用实物固定约束对抗获准的材质变化。
+- 真实商品按实际参考角色选择 [固定段](assets/product-reference-text.json)。按文胸或通用素材职责写固定段。只保留符合换款规则的 `locks`。创意道具按 [商品视频](references/ecommerce-apparel.md) 锁定限定范围，不用实物固定约束对抗获准的材质变化。
 - 人物设计单独完成。新设主要露脸人物默认用“年龄与定位、脸型骨相、眉眼、鼻唇、妆发肤质、体态与神情”六项具体呈现，身份参考和局部出镜按实际可见范围。服装归【服装】，听话、回应、语气和摄影归【镜头】。不附单图稿。
 - 全部素材共用实际接入序号 `{{Mixed 1}}`、`{{Mixed 2}}`……，不按产品或媒体类型重启编号，不生成不存在的引用。未接入时明确这是接入规划，不能称已绑定。
 - 镜头需要时细分构图与站位、持物、连续动作与运镜、对白表演、声音。谁在场景哪一侧、用哪只手承重、释放后做什么、台词由谁以什么语气说清楚，不能为压缩而删掉因果。
@@ -82,7 +86,7 @@ description: 创建、复刻、重构、替换、压缩和诊断雨范AI视频�
 | 表单、JSON、槽位替换、编译器 | [工作台接口](references/workbench-integration.md)、[`workbench.schema.json`](assets/workbench.schema.json)、[`asset-templates.json`](assets/asset-templates.json) |
 | LibTV 模型、素材绑定和参数 | [模型适配](references/model-adapters.md)、[参数边界](references/parameters.md) |
 | 分镜、白膜参考、编辑、延长 | [提示词模式](references/prompt-patterns.md) |
-| 商品或服装视频 | [商品视频](references/ecommerce-apparel.md) |
+| 商品或服装视频 | [通用换款规则](references/reusable-product.md) 与 [商品视频](references/ecommerce-apparel.md) |
 | 台词、表演、紧密动作 | [时序与表演](references/timing-and-performance.md) |
 | 失败原因、空间或连续性冲突 | [诊断](references/diagnostics.md) |
 | 工作台草稿、批量提交或交付、同屏验收 | [质量复核](../rainfan-video-remake/references/quality-review.md) 与 [本地检查接口](references/review-interface.md) |

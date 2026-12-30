@@ -7,10 +7,12 @@ import math
 import re
 import sys
 from pathlib import Path
+from runpy import run_path
 
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
+TEMPLATE = run_path(str(ROOT / "scripts/product_template.py"))
 GROUPS = {"character": "characters", "product": "products",
           "garment": "garments", "scene": "scenes"}
 LABELS = {"characters": "人物", "products": "产品", "garments": "服装", "scenes": "场景"}
@@ -81,7 +83,7 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None, *, prop_i
             if asset_id not in libraries[group]:
                 raise ValueError(f"{group}.{slot} 指向不存在的资产：{asset_id}")
             asset = libraries[group][asset_id]
-            if asset["name"] in names and names[asset["name"]] != asset_id:
+            if group != "products" and asset["name"] in names and names[asset["name"]] != asset_id:
                 raise ValueError(f"选中资产的显示名不唯一：{asset['name']}")
             names[asset["name"]] = asset_id
             chosen[group][slot] = asset
@@ -101,6 +103,19 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None, *, prop_i
             if garment["references"]:
                 raise ValueError("产品同源服装应复用产品图，不能另存 references")
             active[("products", product_id)] = libraries["products"][product_id]
+    # Display only stable roles. The user's catalog and real Mixed ordering are untouched.
+    product_ids = [aid for (group, aid) in active if group == "products"]
+    letters = {aid: TEMPLATE["letter"](i) for i, aid in enumerate(product_ids)}
+    for aid, key in letters.items():
+        product = libraries["products"][aid]
+        product["name"] = "产品" + key
+    for garment in chosen["garments"].values():
+        if garment.get("product_id"):
+            garment["name"] = libraries["products"][garment["product_id"]]["name"]
+            # Supplier color/trim metadata must not be repeated as wardrobe.
+            notes = [garment.get("description", ""), *garment.get("locks", [])]
+            if any(TEMPLATE["color_risk"](v, direct=True) for v in notes):
+                raise ValueError("同源服装含产品颜色文字，只写穿着与动作关系")
     props = set(prop_ids)
     sold = {g.get("product_id") for g in chosen["garments"].values()}
     for prop in props:
@@ -206,12 +221,25 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None, *, prop_i
             if holder not in chosen["characters"] or chosen["characters"][holder].get("presence") == "offscreen":
                 raise ValueError("样品持有人必须是已选出镜人物")
 
+    product_inputs = {letters[aid]: next(i["number"] for i in manifest
+                      if any(u.get("asset_id")==aid and u["group"]=="products" and u.get("role")=="primary"
+                             for u in i["uses"])) for aid in product_ids}
+    if len(set(product_inputs.values())) != len(product_inputs):
+        raise ValueError("不同产品不可共用同一主图，重复出镜请复用同一产品 ID")
+
     def resolve(value):
         def sub(match):
             kind, slot = match.groups()
             if slot not in chosen[GROUPS[kind]]:
                 raise ValueError("未绑定的逻辑槽位：" + match.group(0))
-            return "「" + chosen[GROUPS[kind]][slot]["name"] + "」"
+            item = chosen[GROUPS[kind]][slot]
+            if kind == "product" or (kind == "garment" and item.get("product_id")):
+                return item["name"]
+            if kind == "garment":
+                owners = [roles[p] for p, g in data["wearing"].items() if g == slot]
+                if len(owners) == 1:
+                    return "人物" + owners[0] + "的服装"
+            return "「" + item["name"] + "」"
         value = TOKEN.sub(sub, value)
         if "{{" in value or "}}" in value:
             raise ValueError("未知或残留模板占位符：" + value)
@@ -220,20 +248,20 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None, *, prop_i
     def asset_line(group, asset):
         if group == "products":
             if asset["id"] in props:
-                lines = [f"造型道具「{asset['name']}」"]
-                for ref in asset["references"]:
+                lines = []
+                for ref in sorted(asset["references"], key=lambda ref: ref["role"] != "primary"):
                     usage = {"primary": "初始外形", "views": "其他可见角度", "detail": "局部外观"}[ref["role"]]
                     lines.append(f"{references[ref['media_id']]} 仅提供{usage}参考，不限定道具材质和变化结果。")
-                return "\n".join(lines + asset["locks"])
+                return asset["name"] + "　" + "\n".join(lines + asset["locks"])
             templates = read_json(ROOT / "assets/product-reference-text.json")[asset.get("reference_template", "generic")]
-            lines = [f"产品「{asset['name']}」："]
+            lines = []
             for role in ("primary", "views", "detail"):
                 for reference in asset["references"]:
                     if reference["role"] == role:
                         lines.append(templates[role].format(ref=references[reference["media_id"]],
                                                            view_label=reference.get("view_label", "正面" if role == "primary" else "其他视角")))
             lines.extend(asset.get("locks", []))
-            return "\n".join(lines)
+            return asset["name"] + "　" + "\n".join(lines)
         parts = [f"{LABELS[group]}「{asset['name']}」"]
         parts.extend(asset.get(k, "") for k in ("description",) if asset.get(k, "").strip())
         parts.extend(f"{FIELDS[k]}：{asset[k]}" for k in ("face", "body", "hair", "skin") if asset.get(k, "").strip())
@@ -241,7 +269,7 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None, *, prop_i
         product_id = asset.get("product_id")
         if product_id:
             product = libraries["products"][product_id]
-            parts.append(f"款式与素材沿用产品「{product['name']}」")
+            parts.append(f"款式与素材沿用{product['name']}")
         bindings = []
         for r in asset["references"]:
             purpose = "、".join(FIELDS[x] for x in r["scope"])
@@ -348,13 +376,13 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None, *, prop_i
     prompt = "\n".join(formatted_sections) + "\n"
     if profile["prompt_max_length"] and len(prompt) > profile["prompt_max_length"]:
         raise ValueError("提示词超过目标模型已核实字数上限；未自动压缩或删减")
+    template_errors = TEMPLATE["template_errors"](prompt, product_inputs)
+    if template_errors:
+        raise ValueError("通用模板检查未通过：" + "、".join(template_errors))
     if review_plan is not None:
-        from runpy import run_path
         review = run_path(str(ROOT / "scripts/review_delivery.py"))
         errors = review["check_prompt"](prompt, review_plan, order=order)
-        actual = {m["number"] for m in manifest for use in m["uses"]
-                  if use.get("group") == "products" and use.get("role") == "primary"}
-        if actual != set(review_plan["products"].values()):
+        if product_inputs != review_plan["products"]:
             errors.append("实际商品主图与独立计划不符")
         if errors:
             raise ValueError("交付检查未通过：" + "、".join(errors))

@@ -7,6 +7,8 @@ description: 雨范 AI 视频复刻总入口。读取原片、需求或返修意
 
 用户只需给一次要求。用中文交付，沿用本次指定语言、格式和任务范围。对一批素材按片号分别维护依据，同一批共用的是商品资料和明确指定的设定。每条的颜色数、手势、人物和运镜从该条确定。
 
+**所有商品成稿先按 [通用换款规则](../jimeng-seedance-25-prompt-optimizer/references/reusable-product.md) 执行。** 只用产品A、产品B等代号绑定商品图片。包括【产品】在内的全部正文禁止写商品色名、深浅、款号、局部配色和单款装饰。原片可如实观察，外观核对只留内部。保留独立人物、场景与衣着设定。用换图后能否直接复用来检查最终成品和示例。
+
 ## 确定任务范围
 
 | 任务 | 需要执行的工作 |
@@ -26,7 +28,7 @@ description: 雨范 AI 视频复刻总入口。读取原片、需求或返修意
 3. **先定这条片的验收依据，再写改编。** 用 [交接记录](../video-breakdown-prompts/references/workbench-handoff.md) 保留时间与证据，按 [改编规则](references/adaptation-rules.md) 对照用户允许项和真实商品。逐镜标清身份、顺序与件数，记录会让创意失效的具体反例。贴合任务的简短记录即可，单条任务可留在上下文。多个入口已有相同成果时复用，不重复跑全片。
 4. **独立完成人物和表演。** 有出镜人物就读取 [写实人物源技能](../realistic-character-prompt/SKILL.md)，按 [视频人物融合](../jimeng-seedance-25-prompt-optimizer/references/character-integration.md) 逐人完成定位、可辨认外貌和面对谁会怎样反应。主要人物先写完整六段，再落入成稿。沿用、压缩、换装也核对。手部、背影只写可见部分，纯画外音不补外貌。同步核对服装、场景的取放、遮挡和承重。
 5. **先写出完整画面，再封装。** 将设计交给 [工作台](../jimeng-seedance-25-prompt-optimizer/SKILL.md)。按 [时序与表演](../jimeng-seedance-25-prompt-optimizer/references/timing-and-performance.md) 映射源时间和生成时间。按 [输出合同](../jimeng-seedance-25-prompt-optimizer/references/output-contract.md) 先写详细动作、相机路径、声音、表演与终态。再处理槽位、去重和平台参数。删一句会改变观众理解、商品效果或动作成立条件，就保留那句。高风险只能作为适配建议，不能在拆解时擅改创意。
-6. **换个角度读成稿。** 按 [质量复核](references/quality-review.md) 从最终文本重新还原一遍，逐项与第 3 步依据核对。批量任务和自写脚本在提交与汇总前接入 [共用检查程序](../jimeng-seedance-25-prompt-optimizer/scripts/review_delivery.py)，旧报告中的通过标志不能沿用。有成片时回看原片与实际交付版的连续画面、关键帧和声音。缺少动态证据的项目保留待核实。
+6. **换个角度读成稿。** 按 [质量复核](references/quality-review.md) 从最终文本逐段复查商品代号和款色残留，再重新还原一遍，逐项与第 3 步依据核对。批量任务和自写脚本在提交与汇总前接入 [共用检查程序](../jimeng-seedance-25-prompt-optimizer/scripts/review_delivery.py)，旧报告中的通过标志不能沿用。有成片时回看原片与实际交付版的连续画面、关键帧和声音。缺少动态证据的项目保留待核实。
 
 ## 最后交付
 
