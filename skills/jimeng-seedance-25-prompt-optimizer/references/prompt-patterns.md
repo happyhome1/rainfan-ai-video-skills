@@ -33,6 +33,7 @@ Complete prompt = brief overview + product + scene + characters + wardrobe + sho
 
 ## 2. Character design
 
+For video characters apply [the full design and review procedure](character-integration.md) before mapping to these fields. The following structure is storage guidance only.
 ```text
 Character identity = description + face + body + optional hair/skin
 Wardrobe = separate garment asset or product-linked garment

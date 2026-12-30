@@ -166,7 +166,8 @@ class CompileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             source, output = Path(directory) / "input.json", Path(directory) / "output.json"
             source.write_text(json.dumps(self.data), encoding="utf-8")
-            result = subprocess.run([sys.executable, str(ROOT / "scripts/compile_prompt.py"), str(source), "--output", str(output)], capture_output=True, text=True)
+            result = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts/compile_prompt.py"),
+                                     str(source), "--output", str(output)], capture_output=True, encoding="utf-8")
             self.assertEqual(result.returncode, 2)
             self.assertFalse(output.exists())
             self.assertNotIn("Traceback", result.stderr)

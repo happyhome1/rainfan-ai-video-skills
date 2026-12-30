@@ -8,7 +8,7 @@
 
 ## 人物：`characters`
 
-新建或调整人物外貌时，先使用 [写实人物提示词](../../realistic-character-prompt/SKILL.md)，按 [人物融合规则](character-integration.md) 将可见特征填入以下原有字段。复用已确认人物时不重新设计；该方法不改变服装独立绑定、参考职责与仅声音角色规则。
+所有含出镜人物的成品，包括复用、返修和压缩，先用 [写实人物提示词](../../realistic-character-prompt/SKILL.md) 与 [人物融合规则](character-integration.md) 形成独立设计或核对既有人物。稳定特征写入原有字段，表演分到本次时间轴，只露手时注明面部不入画。
 
 共同字段：`id`、`name`、`mode`、`description`、`face`、`body`、可选 `hair` / `skin`、`references`、`locks`。
 
@@ -40,6 +40,7 @@
 
 产品正文按实际图角色选择固定短段，见 [`product-reference-text.json`](../assets/product-reference-text.json)。`reference_template=bra` 选择已确认的文胸三段，默认 `generic` 跨品类；缺哪类图就省略哪段。`description`、`attributes` 和图片备注留在库/清单，不重复扩写；用户明确追加的 `locks` 仍保留。背景、无关文字不属于商品本体，已有标识位置仍是商品事实。局部放大比例不替代整件商品比例。
 
+若图片只提供创意模型的外形，见 [实物和创意道具](ecommerce-apparel.md#实物和创意道具)。用明确的道具约束和编译选项限定用途，不改变真实商品默认固定句。
 同款多角度归一组，不同款/规格/颜色分开；同画面有多个商品时用多个产品槽位，例如 `hero` / `companion`，逐个命名和引用，不能把图片混合成一个“综合商品”。只将本条任务选中的产品图带给模型。
 
 `presentations` 单独记录出镜件数、持有人、手持/穿着/摆放及姿态。例如同款产品两张图、三位人物各持一件，就是一款、两张参考、三件实物、三位持有人。图数不决定实物数，姿态不重定义商品款式。

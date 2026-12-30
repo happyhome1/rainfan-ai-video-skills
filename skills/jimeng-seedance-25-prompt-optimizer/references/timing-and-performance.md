@@ -57,4 +57,6 @@ Translate intent into one or two high-value cues per emotional beat: a change of
 
 Specify voice identity and overall delivery once. Add local direction only where it changes: what the line is doing to the listener, its main emphasis, and the relevant tonal turn. Accent should affect delivery without adding unsupplied words. Do not confuse loudness with anger or fast delivery with emotional energy.
 
-When the user approves actions and requests only dialogue or emotion changes, preserve the established blocking, camera response, and object sequence. Adjust performance within those actions instead of rebuilding the scene.
+仅改台词或情绪时保留原站位、摄影和物件顺序。先看对方的刺激发生在何时，再选当前人物会有的回应。接话前的半拍能承担情绪转折时保留它，换人后重新判断眼神与语气，别把所有角色都写成对镜微笑点头。
+
+有声触发、按压、落下或揭晓按每次实际发生的接触、受力、声音、松开与余动核对。每个声点要找到对应动作对象，动作次数正确也要查是否压错东西。原声未听辨时把拟定声音标为本次设计。

@@ -8,7 +8,7 @@
 
 ## 数据分层
 
-人物设计是编译前的内容准备：新建或调整人物时，先用 [写实人物提示词](../../realistic-character-prompt/SKILL.md)，再按 [人物融合规则](character-integration.md) 写入现有 `assets.characters` 的 `description`、`face`、`body`、`hair`、`skin` 等字段；衣着、动作、场景与摄影仍归原字段。编译器保持确定性，不调用模型、不设计人物、不修改已保存文案。schema、JSON输入输出接口和编译逻辑沿用原版。
+含出镜人物的成品在编译前先读 [写实人物提示词](../../realistic-character-prompt/SKILL.md)，按 [人物融合规则](character-integration.md) 设计或核对沿用的角色，映射到 `assets.characters` 的 `description`、`face`、`body`、`hair`、`skin`。衣着、表演、场景和摄影各归原字段。编译器不调用模型设计人物，保留现有输入 schema 和输出字段。
 
 ```json
 {
@@ -58,7 +58,24 @@
 
 ## 本地编译
 
-Python 3.9+，仓库根目录运行：
+Python 3.9+。以下命令从本工作台技能目录运行。仅写原生提示词或做 [文件复核](review-interface.md) 时无需编译器依赖。
+
+在 Windows PowerShell 中优先复用已配置好的独立环境，只在首次使用且缺少依赖时安装。命令中的示例只输出本地演示结果。
+
+```powershell
+$envRoot = Join-Path $HOME '.rainfan\venvs\video-workbench'
+$py = Join-Path $envRoot 'Scripts\python.exe'
+if (-not (Test-Path -LiteralPath $py)) {
+    python -X utf8 -m venv $envRoot
+}
+& $py -X utf8 -c "import jsonschema"
+if ($LASTEXITCODE -ne 0) {
+    & $py -X utf8 -m pip install -r scripts/requirements.txt
+}
+& $py -X utf8 scripts/compile_prompt.py assets/examples/modular-demo.json
+```
+
+macOS 和 Linux 可使用下列命令。
 
 ```bash
 python3 -m venv .venv
@@ -111,6 +128,18 @@ python3 -m venv .venv
 映射须覆盖全部本次输入，不接受半绑定或不同素材 ID 冒充同一节点。按同一明确画布核对节点存在性、类型和入边后，执行方才将 `settings` 和 **`cli_prompt`** 写入目标；手动在 LibTV 使用原生素材序号时用 **`prompt`** 并核对接入顺序。不能把两种引用混在同一稿，也不能仅凭有节点 key 就称已连接。
 
 本工具只做 `text2video` / `mixed2video` 的本地编译与静态校验，支持素材类型和职责声明；不上传、鉴权、写画布或运行生成。编辑、延长、首尾帧等任务另查实时模式，见 [提示词模式](prompt-patterns.md)。文件格式/大小、真实图像职责、声音可用性、台词时长和生成质量仍需执行阶段另验。
+
+## 限定道具与检查
+
+用原有 assets 数据。仅当某个选中产品 ID 的图只负责道具造型时，给该产品配置明确的 `locks`，例如“仅继承初始轮廓与花纹。薄壳被压开，内部软泥留在桌面。”编译时显式传 `--prop product-id`，可重复指定。不能同时将该道具作为真实穿着商品，换款后要重新指定 ID。检查总述和负面段中有没有与道具形变矛盾的旧约束。普通实物不传此选项，原固定段和接口保留。
+
+封装交付时用 `--review-plan plan.json` 对照独立计划检查最终正文、主图与素材顺序。命令示例（在工作台技能目录执行）：
+
+```sh
+python -X utf8 scripts/compile_prompt.py job.json --review-plan plan.json --output bundle.json
+```
+
+只编译未加计划的旧输入仍可用。新做批量任务还要将原生正文另存后，用 [批量检查](review-interface.md) 回读各拍件数和证据。编译器不会替调用者判断画面。
 
 ## 验证
 

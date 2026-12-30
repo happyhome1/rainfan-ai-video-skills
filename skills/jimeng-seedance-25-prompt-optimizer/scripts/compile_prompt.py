@@ -53,7 +53,7 @@ def strings(value):
             yield from strings(child)
 
 
-def compile_bundle(data, target="wan3.0", overrides=(), node_map=None):
+def compile_bundle(data, target="wan3.0", overrides=(), node_map=None, *, prop_ids=(), review_plan=None):
     """Pure compilation. node_map assigns keys but does not verify live connections."""
     data = copy.deepcopy(data)
     schema = read_json(ROOT / "assets/workbench.schema.json")
@@ -101,6 +101,16 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None):
             if garment["references"]:
                 raise ValueError("产品同源服装应复用产品图，不能另存 references")
             active[("products", product_id)] = libraries["products"][product_id]
+    props = set(prop_ids)
+    sold = {g.get("product_id") for g in chosen["garments"].values()}
+    for prop in props:
+        if ("products", prop) not in active:
+            raise ValueError(f"创意道具未选中或换款后已失效：{prop}")
+        if prop in sold or any(p["mode"] == "worn" and chosen["products"].get(
+                p["product"], {}).get("id") == prop for p in data.get("presentations", [])):
+            raise ValueError(f"造型道具不能同时作为实际穿着商品：{prop}")
+        if not active[("products", prop)].get("locks"):
+            raise ValueError(f"创意道具 {prop} 须在 locks 指定继承范围、材质与允许的变化")
     uses = {}
     for (group, _), asset in active.items():
         if any("{{" in s or "}}" in s for s in strings(asset)):
@@ -209,6 +219,12 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None):
 
     def asset_line(group, asset):
         if group == "products":
+            if asset["id"] in props:
+                lines = [f"造型道具「{asset['name']}」"]
+                for ref in asset["references"]:
+                    usage = {"primary": "初始外形", "views": "其他可见角度", "detail": "局部外观"}[ref["role"]]
+                    lines.append(f"{references[ref['media_id']]} 仅提供{usage}参考，不限定道具材质和变化结果。")
+                return "\n".join(lines + asset["locks"])
             templates = read_json(ROOT / "assets/product-reference-text.json")[asset.get("reference_template", "generic")]
             lines = [f"产品「{asset['name']}」："]
             for role in ("primary", "views", "detail"):
@@ -332,6 +348,16 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None):
     prompt = "\n".join(formatted_sections) + "\n"
     if profile["prompt_max_length"] and len(prompt) > profile["prompt_max_length"]:
         raise ValueError("提示词超过目标模型已核实字数上限；未自动压缩或删减")
+    if review_plan is not None:
+        from runpy import run_path
+        review = run_path(str(ROOT / "scripts/review_delivery.py"))
+        errors = review["check_prompt"](prompt, review_plan, order=order)
+        actual = {m["number"] for m in manifest for use in m["uses"]
+                  if use.get("group") == "products" and use.get("role") == "primary"}
+        if actual != set(review_plan["products"].values()):
+            errors.append("实际商品主图与独立计划不符")
+        if errors:
+            raise ValueError("交付检查未通过：" + "、".join(errors))
     cli_prompt = None
     if node_map is not None:
         cli_prompt = re.sub(r"{{Mixed (\d+)}}", lambda m: "{{Node " + manifest[int(m[1]) - 1]["node_key"] + "}}", prompt)
@@ -353,10 +379,14 @@ def main():
     parser.add_argument("--select", action="append", default=[], metavar="product.hero=asset-id")
     parser.add_argument("--node-map", type=Path, help="JSON media_id -> LibTV nodeKey; emits a separate cli_prompt")
     parser.add_argument("--output", type=Path, help="JSON bundle destination; defaults to stdout")
+    parser.add_argument("--prop", action="append", default=[], metavar="PRODUCT_ID",
+                        help="only use this selected product as a shape reference for a prop")
+    parser.add_argument("--review-plan", type=Path, help="check the finished text against a separate plan")
     args = parser.parse_args()
     try:
         result = compile_bundle(read_json(args.input), args.model, args.select,
-                                read_json(args.node_map) if args.node_map else None)
+                                read_json(args.node_map) if args.node_map else None,
+                                prop_ids=args.prop, review_plan=read_json(args.review_plan) if args.review_plan else None)
         output = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
         if args.output:
             args.output.write_text(output, encoding="utf-8")
