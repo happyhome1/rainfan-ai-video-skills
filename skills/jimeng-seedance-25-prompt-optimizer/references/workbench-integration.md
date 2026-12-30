@@ -8,7 +8,7 @@
 
 ## 数据分层
 
-人物设计是编译前的内容准备：新建或调整人物时，先用 [写实人物提示词](../../realistic-character-prompt/SKILL.md)，再按 [人物融合规则](character-integration.md) 写入现有 `assets.characters` 的 `description`、`face`、`body`、`hair`、`skin` 等字段；衣着、动作、场景与摄影仍归原字段。编译器保持确定性，不调用模型、不设计人物、不修改已保存文案。schema、JSON输入输出接口和编译逻辑沿用原版。
+含出镜人物的成品在编译前先读 [写实人物提示词](../../realistic-character-prompt/SKILL.md)，按 [人物融合规则](character-integration.md) 设计或核对沿用的角色，映射到 `assets.characters` 的 `description`、`face`、`body`、`hair`、`skin`。衣着、表演、场景和摄影各归原字段。编译器不调用模型设计人物，保留现有输入 schema 和输出字段。
 
 ```json
 {
@@ -22,16 +22,16 @@
 }
 ```
 
-镜头用 `{{character.lead}}`、`{{product.hero}}`、`{{garment.look}}`、`{{scene.location}}` 引用所选资产名称。脸与身材不能拆成两个身份槽。编译后用可读名称替换槽位，后台 ID 和源路径不写入成品正文。
+镜头用 `{{character.lead}}`、`{{product.hero}}`、`{{garment.look}}`、`{{scene.location}}` 引用所选资产名称。脸与身材不能拆成两个身份槽。商品槽位编译为产品A、产品B等。后台 ID 和源路径不写入成品正文。
 
-成品准备同时执行 [镜头去重与场景互动](shot-scope-and-scene-interaction.md)：`name` 会原样展开，应在本次任务副本中用“目标产品”“产品A/B”“人物A服装”“场景1”等中性名称，不把SKU、颜色和外观清单塞进显示名；原库ID/variant/attributes照常保存具体事实。`shots`、`presentations.description`、参考`note`与`camera_plan`仅写执行信息和已检查合理的空间锚点。编译器不自动清理旧数据中的自然语言重复，也不判断场景互动；编译前准备、编译后读回整稿，保持接口与确定性编译行为不变。
+成品准备同时执行 [镜头去重与场景互动](shot-scope-and-scene-interaction.md)：按 [通用换款规则](reusable-product.md) 将商品库外观与真实模板隔离。商品从选择的第一个独立 ID 开始编号为产品A、产品B等，仅通过穿着关联补入的商品排在后面。相同 ID 沿用同一代号。商品主图可在任意实际输入位置。原库 `name`、`variant`、`attributes` 保留，只在任务副本改写商品和同源服装的可见称呼。`shots`、`presentations.description`、参考`note`与`camera_plan`仅写执行信息和已检查合理的空间锚点。编译器不自动清理旧数据中的自然语言重复，也不判断场景互动；编译前准备、编译后读回整稿，保持接口与确定性编译行为不变。
 
 | 字段 | 合同 |
 |---|---|
 | 产品 `references[].role` | 每款恰好一张 `primary`；其余为 `views` 或 `detail`，按确认的用途填写，不按数组位置猜 |
 | 产品 `reference_template` | `generic` 默认跨品类短段，`bra` 为已确认的文胸三段；见 [`product-reference-text.json`](../assets/product-reference-text.json) |
 | 参考 `view_label` | 明确视角，例如“三视图”或“背面”；`primary` 默认正面，主图非正面时显式更名；未声明的 `views` 只称“其他视角” |
-| 产品 `description` / `attributes` / 图片 `note` | 库内审核和清单信息，不默认扩写固定产品段；显式 `locks` 保留到成品 |
+| 产品 `description` / `attributes` / 图片 `note` | 只在库内和清单保留。`locks` 不得重新写入商品颜色、款号或装饰清单 |
 | 人物 `presence` | 默认 `onscreen`；`offscreen` 是不出镜的声音角色，仅需文字角色说明，不需要五官、身材和服装 |
 | `media[].kind` | `image` / `video` / `audio`，省略时兼容图片；`source` 是交接路径或资源地址，不证明已经上传 |
 | `other_references` | 动作、机位、调度、节奏、音色或风格素材的 `media_id`、`scope`、`note`；四类外观资产只直接绑定图片 |
@@ -58,7 +58,24 @@
 
 ## 本地编译
 
-Python 3.9+，仓库根目录运行：
+Python 3.9+。以下命令从本工作台技能目录运行。仅写原生提示词或做 [文件复核](review-interface.md) 时无需编译器依赖。
+
+在 Windows PowerShell 中优先复用已配置好的独立环境，只在首次使用且缺少依赖时安装。命令中的示例只输出本地演示结果。
+
+```powershell
+$envRoot = Join-Path $HOME '.rainfan\venvs\video-workbench'
+$py = Join-Path $envRoot 'Scripts\python.exe'
+if (-not (Test-Path -LiteralPath $py)) {
+    python -X utf8 -m venv $envRoot
+}
+& $py -X utf8 -c "import jsonschema"
+if ($LASTEXITCODE -ne 0) {
+    & $py -X utf8 -m pip install -r scripts/requirements.txt
+}
+& $py -X utf8 scripts/compile_prompt.py assets/examples/modular-demo.json
+```
+
+macOS 和 Linux 可使用下列命令。
 
 ```bash
 python3 -m venv .venv
@@ -111,6 +128,18 @@ python3 -m venv .venv
 映射须覆盖全部本次输入，不接受半绑定或不同素材 ID 冒充同一节点。按同一明确画布核对节点存在性、类型和入边后，执行方才将 `settings` 和 **`cli_prompt`** 写入目标；手动在 LibTV 使用原生素材序号时用 **`prompt`** 并核对接入顺序。不能把两种引用混在同一稿，也不能仅凭有节点 key 就称已连接。
 
 本工具只做 `text2video` / `mixed2video` 的本地编译与静态校验，支持素材类型和职责声明；不上传、鉴权、写画布或运行生成。编辑、延长、首尾帧等任务另查实时模式，见 [提示词模式](prompt-patterns.md)。文件格式/大小、真实图像职责、声音可用性、台词时长和生成质量仍需执行阶段另验。
+
+## 限定道具与检查
+
+用原有 assets 数据。仅当某个选中产品 ID 的图只负责道具造型时，给该产品配置明确的 `locks`，例如“仅继承初始轮廓与花纹。薄壳被压开，内部软泥留在桌面。”编译时显式传 `--prop product-id`，可重复指定。不能同时将该道具作为真实穿着商品，换款后要重新指定 ID。检查总述和负面段中有没有与道具形变矛盾的旧约束。普通实物不传此选项，原固定段和接口保留。
+
+封装交付时用 `--review-plan plan.json` 对照独立计划检查最终正文、主图与素材顺序。命令示例（在工作台技能目录执行）：
+
+```sh
+python -X utf8 scripts/compile_prompt.py job.json --review-plan plan.json --output bundle.json
+```
+
+不传计划也检查正文。出现商品色名等冲突会在写文件之前报错，需核实原句和商品归属。新做批量任务还要将原生正文另存后，用 [批量检查](review-interface.md) 回读各拍件数和证据。编译器不会替调用者判断画面。
 
 ## 验证
 

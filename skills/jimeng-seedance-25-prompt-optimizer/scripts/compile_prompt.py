@@ -7,10 +7,12 @@ import math
 import re
 import sys
 from pathlib import Path
+from runpy import run_path
 
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
+TEMPLATE = run_path(str(ROOT / "scripts/product_template.py"))
 GROUPS = {"character": "characters", "product": "products",
           "garment": "garments", "scene": "scenes"}
 LABELS = {"characters": "人物", "products": "产品", "garments": "服装", "scenes": "场景"}
@@ -53,7 +55,7 @@ def strings(value):
             yield from strings(child)
 
 
-def compile_bundle(data, target="wan3.0", overrides=(), node_map=None):
+def compile_bundle(data, target="wan3.0", overrides=(), node_map=None, *, prop_ids=(), review_plan=None):
     """Pure compilation. node_map assigns keys but does not verify live connections."""
     data = copy.deepcopy(data)
     schema = read_json(ROOT / "assets/workbench.schema.json")
@@ -81,7 +83,7 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None):
             if asset_id not in libraries[group]:
                 raise ValueError(f"{group}.{slot} 指向不存在的资产：{asset_id}")
             asset = libraries[group][asset_id]
-            if asset["name"] in names and names[asset["name"]] != asset_id:
+            if group != "products" and asset["name"] in names and names[asset["name"]] != asset_id:
                 raise ValueError(f"选中资产的显示名不唯一：{asset['name']}")
             names[asset["name"]] = asset_id
             chosen[group][slot] = asset
@@ -101,6 +103,29 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None):
             if garment["references"]:
                 raise ValueError("产品同源服装应复用产品图，不能另存 references")
             active[("products", product_id)] = libraries["products"][product_id]
+    # Display only stable roles. The user's catalog and real Mixed ordering are untouched.
+    product_ids = [aid for (group, aid) in active if group == "products"]
+    letters = {aid: TEMPLATE["letter"](i) for i, aid in enumerate(product_ids)}
+    for aid, key in letters.items():
+        product = libraries["products"][aid]
+        product["name"] = "产品" + key
+    for garment in chosen["garments"].values():
+        if garment.get("product_id"):
+            garment["name"] = libraries["products"][garment["product_id"]]["name"]
+            # Supplier color/trim metadata must not be repeated as wardrobe.
+            notes = [garment.get("description", ""), *garment.get("locks", [])]
+            if any(TEMPLATE["color_risk"](v, direct=True) for v in notes):
+                raise ValueError("同源服装含产品颜色文字，只写穿着与动作关系")
+    props = set(prop_ids)
+    sold = {g.get("product_id") for g in chosen["garments"].values()}
+    for prop in props:
+        if ("products", prop) not in active:
+            raise ValueError(f"创意道具未选中或换款后已失效：{prop}")
+        if prop in sold or any(p["mode"] == "worn" and chosen["products"].get(
+                p["product"], {}).get("id") == prop for p in data.get("presentations", [])):
+            raise ValueError(f"造型道具不能同时作为实际穿着商品：{prop}")
+        if not active[("products", prop)].get("locks"):
+            raise ValueError(f"创意道具 {prop} 须在 locks 指定继承范围、材质与允许的变化")
     uses = {}
     for (group, _), asset in active.items():
         if any("{{" in s or "}}" in s for s in strings(asset)):
@@ -196,12 +221,25 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None):
             if holder not in chosen["characters"] or chosen["characters"][holder].get("presence") == "offscreen":
                 raise ValueError("样品持有人必须是已选出镜人物")
 
+    product_inputs = {letters[aid]: next(i["number"] for i in manifest
+                      if any(u.get("asset_id")==aid and u["group"]=="products" and u.get("role")=="primary"
+                             for u in i["uses"])) for aid in product_ids}
+    if len(set(product_inputs.values())) != len(product_inputs):
+        raise ValueError("不同产品不可共用同一主图，重复出镜请复用同一产品 ID")
+
     def resolve(value):
         def sub(match):
             kind, slot = match.groups()
             if slot not in chosen[GROUPS[kind]]:
                 raise ValueError("未绑定的逻辑槽位：" + match.group(0))
-            return "「" + chosen[GROUPS[kind]][slot]["name"] + "」"
+            item = chosen[GROUPS[kind]][slot]
+            if kind == "product" or (kind == "garment" and item.get("product_id")):
+                return item["name"]
+            if kind == "garment":
+                owners = [roles[p] for p, g in data["wearing"].items() if g == slot]
+                if len(owners) == 1:
+                    return "人物" + owners[0] + "的服装"
+            return "「" + item["name"] + "」"
         value = TOKEN.sub(sub, value)
         if "{{" in value or "}}" in value:
             raise ValueError("未知或残留模板占位符：" + value)
@@ -209,15 +247,21 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None):
 
     def asset_line(group, asset):
         if group == "products":
+            if asset["id"] in props:
+                lines = []
+                for ref in sorted(asset["references"], key=lambda ref: ref["role"] != "primary"):
+                    usage = {"primary": "初始外形", "views": "其他可见角度", "detail": "局部外观"}[ref["role"]]
+                    lines.append(f"{references[ref['media_id']]} 仅提供{usage}参考，不限定道具材质和变化结果。")
+                return asset["name"] + "　" + "\n".join(lines + asset["locks"])
             templates = read_json(ROOT / "assets/product-reference-text.json")[asset.get("reference_template", "generic")]
-            lines = [f"产品「{asset['name']}」："]
+            lines = []
             for role in ("primary", "views", "detail"):
                 for reference in asset["references"]:
                     if reference["role"] == role:
                         lines.append(templates[role].format(ref=references[reference["media_id"]],
                                                            view_label=reference.get("view_label", "正面" if role == "primary" else "其他视角")))
             lines.extend(asset.get("locks", []))
-            return "\n".join(lines)
+            return asset["name"] + "　" + "\n".join(lines)
         parts = [f"{LABELS[group]}「{asset['name']}」"]
         parts.extend(asset.get(k, "") for k in ("description",) if asset.get(k, "").strip())
         parts.extend(f"{FIELDS[k]}：{asset[k]}" for k in ("face", "body", "hair", "skin") if asset.get(k, "").strip())
@@ -225,7 +269,7 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None):
         product_id = asset.get("product_id")
         if product_id:
             product = libraries["products"][product_id]
-            parts.append(f"款式与素材沿用产品「{product['name']}」")
+            parts.append(f"款式与素材沿用{product['name']}")
         bindings = []
         for r in asset["references"]:
             purpose = "、".join(FIELDS[x] for x in r["scope"])
@@ -332,6 +376,16 @@ def compile_bundle(data, target="wan3.0", overrides=(), node_map=None):
     prompt = "\n".join(formatted_sections) + "\n"
     if profile["prompt_max_length"] and len(prompt) > profile["prompt_max_length"]:
         raise ValueError("提示词超过目标模型已核实字数上限；未自动压缩或删减")
+    template_errors = TEMPLATE["template_errors"](prompt, product_inputs)
+    if template_errors:
+        raise ValueError("通用模板检查未通过：" + "、".join(template_errors))
+    if review_plan is not None:
+        review = run_path(str(ROOT / "scripts/review_delivery.py"))
+        errors = review["check_prompt"](prompt, review_plan, order=order)
+        if product_inputs != review_plan["products"]:
+            errors.append("实际商品主图与独立计划不符")
+        if errors:
+            raise ValueError("交付检查未通过：" + "、".join(errors))
     cli_prompt = None
     if node_map is not None:
         cli_prompt = re.sub(r"{{Mixed (\d+)}}", lambda m: "{{Node " + manifest[int(m[1]) - 1]["node_key"] + "}}", prompt)
@@ -353,10 +407,14 @@ def main():
     parser.add_argument("--select", action="append", default=[], metavar="product.hero=asset-id")
     parser.add_argument("--node-map", type=Path, help="JSON media_id -> LibTV nodeKey; emits a separate cli_prompt")
     parser.add_argument("--output", type=Path, help="JSON bundle destination; defaults to stdout")
+    parser.add_argument("--prop", action="append", default=[], metavar="PRODUCT_ID",
+                        help="only use this selected product as a shape reference for a prop")
+    parser.add_argument("--review-plan", type=Path, help="check the finished text against a separate plan")
     args = parser.parse_args()
     try:
         result = compile_bundle(read_json(args.input), args.model, args.select,
-                                read_json(args.node_map) if args.node_map else None)
+                                read_json(args.node_map) if args.node_map else None,
+                                prop_ids=args.prop, review_plan=read_json(args.review_plan) if args.review_plan else None)
         output = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
         if args.output:
             args.output.write_text(output, encoding="utf-8")

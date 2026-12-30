@@ -1,76 +1,30 @@
-# Diagnostic playbook
+# 定位第一次偏离
 
-## Contents
+按“原始要求和原片 → 详细描述 → 改编 → 人物与镜头成稿 → 实际接入 → 生成 → 后期与报告”对照同一件事。先标明第一个不一致的位置和证据，再判断改哪一步。只有文字时诊断文本风险，用户口述问题保留为反馈，未亲见的画面不冒充实测。
 
-1. Identity and anatomy
-2. Motion and camera
-3. Editing and reference failures
-4. Long-video continuity
-5. Text and audio contamination
-6. Repair sequence
+## 对症修订
 
-## 1. Identity and anatomy
+| 现象 | 查证方法和最小修订 |
+|---|---|
+| 物件顺序或方向看错 | 回看切点相邻原帧，跟踪同一物件和固定背景参照，分清左手与画面左侧、主体与画面旋向。修正源时间与受影响的节拍 |
+| 观察准确，改编后换了主体或提前揭晓 | 对照初态、触发、操作对象、结果与首次露出时间，恢复成立条件。创意道具限定材质和变形阶段，不能用另一个对象凑次数 |
+| 对比弱或卖点相反 | 按确认商品核对困扰和画面方向，用相同衣料、部位、观察角度比较。查深度素材旧姿势与体态。仅换文案不能消除输入冲突 |
+| 商品颜色或款式文字残留 | 按 [通用换款](reusable-product.md) 查商品与同源服装、固定句、`locks`、台词、负面词和工作台空槽/填入文案。纠正来源再重编译，保留非商品的独立衣着和场景。 |
+| 换款串色、重复、前后数量不符 | 逐拍列身份与件数，和主图、补图、持有人、空景、全局编号逐一比较。每个 SKU 的整组图一起换。旧款字面称呼见 [镜头去重](shot-scope-and-scene-interaction.md) |
+| 漏人物设计、模板脸、切镜后身份漂移 | 对照人物原始设计和成稿，找丢失的特征。新人改轮廓与比例，沿用人物保留已确认外貌和体态及同一身份 ID。仅换衣服不可换人。只锁脸的图不控制身材。详见 [人物融合](character-integration.md) |
+| 人物僵、答非所问 | 找到对方哪句话触发反应，保留听话时的眼神、接话空隙、重音转折。检查口型、声源和角色的归属，见 [时序与表演](timing-and-performance.md) |
+| 手变形、物体漂浮或橡皮化 | 查第一处接触点、支撑、关节可达、承重手有无同时做第二件事。保留有效的接触、移交与释放，去掉竞争动作和机械微操 |
+| 肩带僵直、人台和白底串入 | 查平铺图与实际重力、侧背四视图里的人台是否冲突。按该镜握点明确垂落、遮挡、回弹或贴合。纯正面镜头减少无关人台图，不删必需视角 |
+| 杯面纹理丢失、翻出无依据内面 | 对照图源覆盖及裁切。创意允许时用可证实角度或保留局部结构参照。若特写是卖点，保留要求并指出未覆盖视角 |
+| 入画伸长、后半程冻结 | 写清入画路径、层次、何处停稳与余动。依据原片决定是否仍有摆动。仅在可变范围内简化入场 |
+| 礼盒错误开合、换景破坏路径 | 查示意图箭头、铰链、容积、支撑、前后遮挡和手能否够到。换干净且职责明确的道具图，保留关键机构和来源 |
+| 画面抖动、光影塌陷 | 核实真实运动组合、速度变化与稳定参照，删互斥机位。复述主光、明暗边界、遮挡方向和反射变化 |
+| 变装断层、转场生硬、故事重置或结尾仓促 | 对齐切前和切后物件状态、位置、衣着、视线与延续动作，明确匹配或遮挡依据。调整非锁定停顿，给结果可见时长，不按固定比例截片 |
+| 白膜、旧色、旧动作、无关袖饰和字幕混入 | 对照接入素材内容、顺序和读回稿。查旧深度轮廓、带文字参考、背景或局部编辑范围。局部替换交代保留区域和被遮区域的连续关系。不得删用户要求的文字或已有商品标识 |
+| 原声或配乐混入、口型节拍不符 | 核实声音开关、各参考的音轨职责、说话人、时间轴、停顿和具体接触。逐声对照实片，不能把原素材对白自动视为获准台词 |
+| 稿对片错、重复生成仍不稳 | 分开检查实际设置、素材竞争、提示词遗漏、模型随机偏差。保持其他条件相同做授权内的单变量验证。不得把长稿或图多直接判成原因 |
+| 选片、上传、报告与实际版本不符 | 绑定片号、提示词、素材顺序和交付文件版本。按 [质量复核](../../rainfan-video-remake/references/quality-review.md) 重新核对，后期修复不回填为原生结果 |
 
-| Symptom | Likely cause | Prompt repair |
-|---|---|---|
-| Different people look like twins | crowded reference, vague faces, no separate bindings | Assign one identity reference per character; add 3–4 distinct facial traits; require distinct faces and no face swapping. |
-| Face drifts after a cut | identity described only once; excessive camera/style changes | Repeat the character reference at the affected beat; lock face, hair, age, and body proportions globally. |
-| Hands or limbs deform | too many simultaneous actions, occlusion, fast motion | Reduce subjects and action complexity; stage one contact at a time; use a clearer angle; describe start and end pose. |
-| Clothing or product structure changes | style language overwhelms geometry | Lock applicable appearance through its asset/reference block; keep shot wording focused on necessary grip, contact and motion, without repeating a style/color list. |
-| Replacement leaves old colors, SKU or wardrobe in shots | appearance copied into timeline text or display names | Apply [shot scope and scene interaction](shot-scope-and-scene-interaction.md); use neutral names, remove redundant static details and verify grip/support compatibility after the swap. |
-| Scene swap breaks action or makes props float | required support, storage or path treated as background decoration | Identify the functional anchor; verify existence, access, capacity/support, occlusion and state handoff before rewriting the affected beat. |
+## 返修边界
 
-For modular jobs, first inspect `asset-contract.md` and the compiled reference manifest. A character swap must replace face and body together; a garment swap must not inherit its reference model's face. A product swap replaces its complete per-SKU image set, not one fixed image number. Check that unused catalog products were excluded and that selected multi-view pictures still belong to the correct item. A face-only photo is not evidence for body proportions.
-
-## 2. Motion and camera
-
-| Symptom | Likely cause | Prompt repair |
-|---|---|---|
-| Floating or rubbery motion | unclear contact, conflicting instructions, overloaded or over-scripted movement | Inspect the first failure; clarify the necessary contact or weight shift, and remove competing micro-actions rather than prescribing every joint. |
-| Stiff or emotionally flat performance | expression checklist without intention; reaction delayed until speaking; identical delivery throughout | Establish intention, stimulus, and response; allow listening reactions and select a few meaningful vocal or physical cues. See `timing-and-performance.md`. |
-| Jitter or camera drift | conflicting moves or too many camera commands | Choose one dominant move per beat; state stable horizon and focus target; remove redundant lens jargon. |
-| Transition feels abrupt | transition name without visual bridge | Define scene A, the anchor that covers/matches/moves, and scene B; give the transition enough duration. |
-| Action happens at wrong time | no timestamp or overloaded segment | Isolate the event in a dedicated time range and describe the prior and resulting states. |
-
-## 3. Editing and reference failures
-
-| Symptom | Likely cause | Prompt repair |
-|---|---|---|
-| Whole frame changes during local edit | no preserved-region instruction | Name the marked target and list identity, action, background, light, camera, and unedited objects to preserve. |
-| Reference is ignored | unclear role or competing references | Give each reference one responsibility; reduce reference count; repeat the binding near the relevant beat. |
-| White model appears in final style | control scope not stated | Say white model controls only camera, blocking, timing, and trajectory; explicitly request final materials and environment. |
-| Removal leaves artifacts | fill behavior unspecified | State how background, texture, lighting, and occluded geometry should continue after removal. |
-
-In LibTV, inspect the actual model key, all connected media types/order, node keys and live upstream connections. A planned `{{Mixed 1}}`, declared `input_order`, or populated `node-map` does not establish delivery. Native `prompt` uses Mixed numbering; the separate `cli_prompt` uses Node keys. Follow `model-adapters.md` and recompile after swaps, including offsets from still-connected unused materials.
-
-## 4. Long-video continuity
-
-| Symptom | Likely cause | Prompt repair |
-|---|---|---|
-| Story resets at every segment | each beat written as an independent scene | Carry forward positions, props, wardrobe, damage, time, and destination; write state A → action → state B. |
-| Ending is missing or rushed | timeline fills all time with setup/action | Budget enough time to perceive the requested result, possibly under the final dialogue; redistribute soft beats without imposing a fixed closing percentage or moving locked anchors. |
-| Too many random cuts | every timestamp requests a new angle | Group related action into longer beats; use a dominant camera grammar; name only motivated transitions. |
-| Long output degrades | maximum duration, subjects, and references used together | Create a shorter stable master; reduce subjects/references; extend in controlled passes or simplify camera changes. |
-
-## 5. Text and audio contamination
-
-| Symptom | Likely cause | Prompt repair |
-|---|---|---|
-| Random subtitles or text | text-bearing references or no negative instruction | Exclude unrequested subtitles, captions, extra logos, watermarks and UI; preserve required product branding and user-requested visible text. Avoid unrelated signs/screens. |
-| Unwanted BGM | audio policy omitted | State no BGM and list audio to retain: dialogue, ambience, and SFX. Repeat globally for long videos. |
-| Dialogue assigned to wrong person | unnamed speaker or crowded scene | Name the speaker, location in frame, time range, voice, emotion, and exact line. |
-| Lip-sync feels wrong | dialogue too long for the shot, delivery mismatch, or incorrect speaker assignment | Check wording, breathing, timing, and speaker binding. Redistribute soft beats or simplify actions first; change locked dialogue or duration only with user authorization. See `timing-and-performance.md`. |
-
-## 6. Repair sequence
-
-When diagnosing, change the smallest number of variables:
-
-1. Identify the first timestamp where the output diverges.
-2. Classify the failure: identity, geometry, motion, camera, timing, reference, edit scope, audio, or text.
-3. Remove contradictory or decorative instructions near that point.
-4. Add one positive lock and one relevant negative constraint.
-5. Shorten or isolate the failing beat.
-6. Reduce reference count or subject count if ambiguity remains.
-7. Generate a short proof before restoring full duration or complexity.
-
-Return a diagnosis with evidence from the user's prompt/output description, then provide a repaired copy-ready prompt. Do not claim certainty when no output artifact was supplied.
+尽量只改第一次偏离处及其依赖项。按原范围交完整可复制稿，用户只要局部时只交该段。模型接线、容量、时长、CLI 和节点映射见 [适配说明](model-adapters.md)，切换模型、增加生成次数或做后期须符合本次授权。反馈区分通用缺陷、片型经验和新增项目偏好。只把稳定可复现的错误转成回归候选，不自动改写用户长期设定。
