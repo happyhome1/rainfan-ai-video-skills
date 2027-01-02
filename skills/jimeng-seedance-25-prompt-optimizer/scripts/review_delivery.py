@@ -118,8 +118,10 @@ def check_draft(draft, products):
             if not clause:
                 continue
             require(isinstance(clause,str), "槽位文案类型错误")
-            if TEMPLATE["color_risk"](clause,direct=product_slot) or TEMPLATE["SKU"].search(clause):
-                errors.append(f"槽位 {slot.get('position','?')} 的 {key} 存在产品色名或款号")
+            if (TEMPLATE["color_risk"](clause,direct=product_slot) or
+                    TEMPLATE["surface_risk"](clause,direct=product_slot) or
+                    TEMPLATE["SKU"].search(TEMPLATE["plain"](clause))):
+                errors.append(f"槽位 {slot.get('position','?')} 的 {key} 存在产品外观描述或款号")
         if slot.get("type") == "image" and ("产品图类型>正面图" in tags or
                 ("产品" in title and "正面" in title)):
             if slot.get("minCount", 1):
@@ -248,6 +250,91 @@ def digest_file(path):
     return h.hexdigest()
 
 
+SPEECH = re.compile(r"台词|对白|口播|旁白|画外|画内|同期声|[男女童]声|说|提问|追问|回答|应答|问道|答道|接话|配音|发问|回话")
+QUOTE = re.compile(r"“([^“”\n]+)”|「([^「」\n]+)」|\"([^\"\n]+)\"")
+
+
+def replace_dialogue(text, pairs):
+    """Replace unique, authorised utterances simultaneously. Preserve every other byte of text."""
+    require(isinstance(pairs, list), "dialogue 应为原句、新句组成的数组")
+    spans = {}
+    in_shots, beat, offset = False, 0, 0
+    for line in text.splitlines(keepends=True):
+        head = HEADER.fullmatch(line.strip())
+        if head:
+            in_shots, beat = head[1] == "镜头", 0
+        elif in_shots and STAMP.fullmatch(line.strip()):
+            beat += 1
+        elif in_shots and beat:
+            for q in QUOTE.finditer(line):
+                before = line[:q.start()]
+                # The compiler quotes the speaker separately, before the voice marker.
+                if not SPEECH.search(before) or re.search(r"角色\s*$", before):
+                    continue
+                lo, hi = q.span(q.lastindex)
+                spans.setdefault(q[q.lastindex], []).append((offset+lo, offset+hi, beat))
+        offset += len(line)
+    edits = {}
+    for spec in pairs:
+        require(isinstance(spec, list) and len(spec) in (2, 3), "每句应给原句、新句，可另指定第几拍")
+        old, new = spec[:2]
+        require(nonblank(old) and nonblank(new) and not re.search(r'[\r\n“”「」"{}【】\u2028\u2029]', new),
+                "对白必须为单句正文，不可夹带提示词或换行")
+        if len(spec) == 3:
+            require(type(spec[2]) is int and spec[2] > 0, "拍号从 1 开始")
+        found = [(a, b) for a, b, i in spans.get(old, []) if len(spec) == 2 or i == spec[2]]
+        require(len(found)==1, "对白缺失、非独立发言或重复，核对原句和拍号 " + old)
+        require(found[0] not in edits, "同一句对白不能重复指定")
+        edits[found[0]] = new
+    for (start, end), new in sorted(edits.items(), reverse=True):
+        text = text[:start] + new + text[end:]
+    return text
+
+
+def prepare_reuse(path, *, candidate=None):
+    """Read an approved local template and independently pinned media in unchanged Mixed order."""
+    path = Path(path)
+    job = load(path)
+    require(isinstance(job, dict) and set(job) <= {"base", "base_sha256", "media", "dialogue"},
+            "换款任务只能提供底稿、底稿摘要、素材和对白")
+    require(nonblank(job.get("base")), "缺已核准底稿")
+    data = (path.parent / job["base"]).read_bytes()
+    require(hashlib.sha256(data).hexdigest() == job.get("base_sha256"), "底稿摘要不符，先核对版本")
+    original = data.decode("utf-8-sig").replace("\r\n", "\n")
+    product_blocks = [b for (n,),b in chunks(original, HEADER) if n=="产品"]
+    require(len(product_blocks)==1 and original.count("【镜头】")==1 and STAMP.search(original),
+            "需含产品段和定时镜头的已核准原生稿")
+    problems = TEMPLATE["template_errors"](original)
+    require(not problems, "底稿未通过换款检查 " + "、".join(problems))
+    slots = set(map(int, MIXED.findall(product_blocks[0])))
+    media = job.get("media")
+    require(isinstance(media, list) and bool(slots) and
+            set(map(int, MIXED.findall(original))) == set(range(1, len(media)+1)),
+            "本模式仅接受原位、无空缺的 Mixed 输入，素材数量或编号不符")
+    verified, changed = [], []
+    for i, entry in enumerate(media, 1):
+        require(isinstance(entry, dict) and set(entry) <= {"file", "sha256", "target_sha256"}
+                and nonblank(entry.get("file")), f"素材 {i} 缺本地文件或有未知字段")
+        locked = entry.get("sha256")
+        expected = entry.get("target_sha256", locked)
+        require(all(isinstance(x, str) and re.fullmatch("[a-f0-9]{64}", x)
+                    for x in (locked, expected)), f"素材 {i} 缺原始或目标文件摘要")
+        if locked != expected:
+            require(i in slots, f"第 {i} 位不属于商品，不能随换款替换")
+            changed.append(i)
+        observed = digest_file(path.parent / entry["file"])
+        require(observed == expected, f"第 {i} 位实际文件与核准图片不一致")
+        verified.append(observed)
+    prompt = replace_dialogue(original, job.get("dialogue", []))
+    problems = TEMPLATE["template_errors"](prompt)
+    require(not problems, "替换后的正文未通过检查 " + "、".join(problems))
+    if candidate is not None:
+        require(candidate.replace("\r\n", "\n") == prompt, "交付稿与许可替换结果不同，检查对白及额外改动")
+    return {"prompt": prompt, "verified_sha256": verified, "changed_slots": changed,
+            "dialogue_count": len(job.get("dialogue", [])), "compared": candidate is not None,
+            "scope": "仅本地文件与正文。握点、视角、实读时长、平台接线及成片另核。"}
+
+
 def required_checks(plan, goal):
     checks = ["prompt.intent", "prompt.actions"]
     if plan["source"]:
@@ -310,7 +397,14 @@ def evaluate(job, base):
             film_hash = digest_file(base/job["film"])
         else:
             pending.append("未提供实际交付文件")
-    payload = ["rainfan-template-v2.1", job["id"], goal, plan, prompt, draft, order, film_hash, method, attempts,
+    reuse = None
+    if "reuse" in job:
+        require(nonblank(job["reuse"]), "缺换款记录路径")
+        specification = base / job["reuse"]
+        reuse = prepare_reuse(specification, candidate=prompt)
+        require(len(reuse["verified_sha256"]) == len(plan["media"]), "换款实物与交付素材数量不同")
+        reuse["spec_sha256"] = digest_file(specification)
+    payload = ["rainfan-image-swap-1", reuse, job["id"], goal, plan, prompt, draft, order, film_hash, method, attempts,
                job.get("edits"), job.get("version"), job.get("inputs")]
     signature = hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True,
                                allow_nan=False).encode("utf-8")).hexdigest()
@@ -384,7 +478,18 @@ def review_jobs(data, base=Path(".")):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("jobs", type=Path, help="one job or a list of jobs, paths relative to this file")
+    parser.add_argument("--reuse", action="store_true", help="读取已核稿的原位换图换词任务，返回完整正文")
+    parser.add_argument("--compare", type=Path, help="同时核对已写好的交付稿，与 --reuse 合用")
     args = parser.parse_args()
+    if args.compare and not args.reuse:
+        parser.error("--compare 需要 --reuse")
+    if args.reuse:
+        try:
+            result = prepare_reuse(args.jobs, candidate=read(args.compare) if args.compare else None)
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            parser.exit(2, f"换款检查失败 {exc}\n")
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
     try:
         report = review_jobs(load(args.jobs), args.jobs.resolve().parent)
     except (OSError, ValueError) as exc:
