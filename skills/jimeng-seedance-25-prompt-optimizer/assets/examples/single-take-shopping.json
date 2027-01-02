@@ -180,7 +180,7 @@
       "scene": "location",
       "position": "人物保持酒架前原位，商品保持在身体前侧。",
       "composition": "仍保留完整头部、双手和整件产品。",
-      "action": "{{character.lead}}回答时右手稳持{{product.hero}}，左手先释放再指向杯面边缘，避开主要花纹，话落后自然停留。",
+      "action": "{{character.lead}}回答时右手稳持{{product.hero}}，左手先释放再指向杯面边缘，保持杯面中央可见，话落后自然停留。",
       "camera": "随商品展示轻快前探少许后收住，不改变观察侧。",
       "dialogue": [
         {
